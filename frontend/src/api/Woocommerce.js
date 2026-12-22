@@ -1,7 +1,8 @@
-const BASE_URL = import.meta.env.VITE_API_URL || '/api'
+const origin = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const BASE_URL = origin.endsWith('/api') ? origin : origin + '/api'
 
 // Cache configuration
-const CACHE_PREFIX = 'wc_cache_v1:'
+const CACHE_PREFIX = 'wc_cache_v2:'
 const CACHE_TTL_MS = Number(import.meta.env.VITE_WC_CACHE_TTL_MS) || 1000 * 60 * 30 // 30 minutes
 
 const getHeaders = () => ({
@@ -39,6 +40,7 @@ const buildKey = (prefix, params = {}) => {
 
 // Fetch products — pass params like { per_page: 8, category: 12 }
 export const fetchProducts = async (params = {}, { force = false } = {}) => {
+  params = { ...params, status: 'publish' }
   const cacheKey = buildKey('products', params)
   if (!force) {
     const cached = getCache(cacheKey)
@@ -48,9 +50,10 @@ export const fetchProducts = async (params = {}, { force = false } = {}) => {
   const query = new URLSearchParams(params).toString()
   const url   = `${BASE_URL}/products${query ? `?${query}` : ''}`
 
-  const response = await fetch(url, { headers: getHeaders() })
+  const response = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error(`Error: ${response.status}`)
   const data = await response.json()
+  if (!Array.isArray(data)) throw new Error('Invalid catalog response')
   setCache(cacheKey, data)
   return data
 }
@@ -80,7 +83,7 @@ export const fetchCategories = async (params = {}, { force = false } = {}) => {
   const query = new URLSearchParams(params).toString()
   const url   = `${BASE_URL}/products/categories${query ? `?${query}` : ''}`
 
-  const response = await fetch(url, { headers: getHeaders() })
+  const response = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error(`Error: ${response.status}`)
   const data = await response.json()
   setCache(cacheKey, data)

@@ -235,6 +235,9 @@ app.get('/api/products', async (req, res) => {
       }
     }
 
+    if (!Array.isArray(products)) {
+      return res.status(502).json({ error: 'WooCommerce returned an invalid catalog response.' })
+    }
     res.json(products)
   } catch (error) {
     const status = error.response?.status || 500
