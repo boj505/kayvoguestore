@@ -433,7 +433,6 @@ const handleViewedAddToCart = (p) =>
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap');
 
         :root {
           --font-display: 'Playfair Display', Georgia, serif;

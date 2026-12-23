@@ -95,23 +95,12 @@ const OrderConfirmation = () => {
   const [showReviewModal, setShowReviewModal] = useState(false)
   useEffect(() => {
     const current = location.state?.order
-    if (current?.userId === user?.id) setOrder(current)
+    if (current && current.userId === (user?.id ?? null)) setOrder(current)
     setLoading(false)
   }, [location.state, user])
 
-  // Show review modal after order confirmation is displayed
-  useEffect(() => {
-    if (order && !loading) {
-      const timer = setTimeout(() => {
-        setShowReviewModal(true)
-      }, 2000) // Show after 2 seconds
-      return () => clearTimeout(timer)
-    }
-  }, [order, loading])
-
   const handleNewReview = (newReview) => {
     // Handle new review submission
-    console.log('New review:', newReview)
     setShowReviewModal(false)
   }
 
@@ -172,14 +161,15 @@ const OrderConfirmation = () => {
               style={{ fontFamily: 'Cormorant Garamond, serif' }}
               className="text-[clamp(2.8rem,6vw,5.5rem)] font-semibold leading-[1.08] tracking-tight text-[#111]"
             >
-              Order confirmed.
+              Order received.
             </h1>
             <p className="mt-5 text-sm text-gray-500 leading-7 max-w-md mx-auto">
-              We've received your order and we're getting it ready. A confirmation will be sent to{' '}
+              We’ll review your transfer and send a dashboard link after payment confirmation to{' '}
               <span className="text-[#111] font-medium">{order.userEmail || user?.email || 'your email'}</span>.
             </p>
           </div>
 
+          <button className="block mx-auto mb-8 bg-black text-white py-4 px-7" onClick={()=>navigate('/profile')}>View dashboard</button>
           {/* ── Two-column layout ── */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
 
@@ -191,7 +181,7 @@ const OrderConfirmation = () => {
                 {[
                   { label: 'Order', value: `#${order.id}` },
                   { label: 'Date', value: formatDate(order.createdAt) },
-                  { label: 'Status', value: 'Confirmed' },
+                  { label: 'Status', value: 'Payment review' },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-white px-5 py-5">
                     <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-1.5">{label}</p>

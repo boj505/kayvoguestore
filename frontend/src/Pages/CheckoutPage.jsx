@@ -263,6 +263,7 @@ const CheckoutPage = () => {
   const { cart, cartTotal, cartCount, clearCart, removeFromCart } = useCart()
   const { user, token } = useAuth()
   const [reference] = useState(() => crypto.randomUUID())
+  const [method, setMethod] = useState('opay_transfer')
   const [quote, setQuote] = useState(null)
   const navigate  = useNavigate()
 
@@ -332,7 +333,8 @@ const CheckoutPage = () => {
             row.color !== cart[i].color || row.size !== cart[i].size)))) {
           throw new Error('Your options changed. Check your bag before continuing.')
         }
-        setQuote(result)
+        setQuote({...result, signature: JSON.stringify(cart.map(orderLine))})
+        setMethod(result.paystack ? 'kv_paystack' : 'opay_transfer')
       } catch (err) {
         toast.error(err.message)
         return
@@ -352,8 +354,7 @@ const CheckoutPage = () => {
     const fee = getDeliveryFee(form.state)
     const payload = {
       reference, expectedTotal: cartTotal + fee,
-      payment_method:       'opay_transfer',
-      payment_method_title: 'OPay Transfer',
+      payment_method:       method,
       set_paid:             false,
       status:               'on-hold',
       billing: {
@@ -372,8 +373,6 @@ const CheckoutPage = () => {
       line_items:     cart.map(orderLine),
       shipping_total: fee.toFixed(2),
       shipping_lines: [{ method_id: 'flat_rate', method_title: 'Delivery', total: fee.toFixed(2) }],
-      customer_note:  'OPay transfer payment. Receipt uploaded for review.',
-      meta_data:      [{ key: 'opay_payment_type', value: 'OPay Transfer' }],
     }
     if (receiptPayload) {
       payload.receiptFilename = receiptPayload.filename
@@ -416,8 +415,27 @@ const CheckoutPage = () => {
     r.readAsDataURL(file)
   })
 
-  const handleOpaySubmit = async () => {
+  const submitPayment = async () => {
+    if (isSubmitting) return
+    if (quote?.signature !== JSON.stringify(cart.map(orderLine))) {
+      setStep(2)
+      toast.error('Your bag changed. Please check your total again.')
+      return
+    }
     if (!quote || quote.total !== totalPayable) { toast.error('Review your bag and shipping first.'); return }
+    if (method === 'kv_paystack') {
+      setIsSubmitting(true)
+      try {
+        const {url,reference} = await createWooOrder(buildWooPayload())
+        if (new URL(url).origin !== 'https://checkout.paystack.com') throw new Error('Invalid payment destination.')
+        sessionStorage.setItem('kv_payment', JSON.stringify({reference,signature:quote.signature}))
+        window.location.assign(url)
+      } catch (err) {
+        toast.error(err.message)
+        setIsSubmitting(false)
+      }
+      return
+    }
     if (receiptFile?.size > 2097152) { toast.error('Upload a receipt under 2 MB.'); return }
     if (!receiptFile) { toast.error('Please upload your OPay payment receipt'); return }
     setIsSubmitting(true)
@@ -431,8 +449,7 @@ const CheckoutPage = () => {
       toast.success('Order submitted successfully!')
       navigate('/order-confirmation', { state: { order } })
     } catch (err) {
-      toast.error('Could not submit order. Please try again.')
-      console.log(err)
+      toast.error(err.message)
     } finally {
       setIsSubmitting(false)
     }
@@ -550,7 +567,7 @@ const CheckoutPage = () => {
 
                   {/* Info note */}
                   <p className="mt-4 font-[clash_display] text-label tracking-[0.1em] text-black/70 leading-relaxed">
-                    Order confirmation will be sent to your email address.
+                    {user ? 'Order updates will go to your account email.' : <>Check out as a guest. Once payment is confirmed, we’ll create or link your account and email you a dashboard link. Already a customer? <Link to="/login" state={{from:{pathname:'/checkout'}}} className="underline">Sign in</Link></>}
                   </p>
 
                   <button
@@ -742,7 +759,18 @@ const CheckoutPage = () => {
                       </p>)}
                       <p>Delivery {fmt(quote.fee)} · Total {fmt(quote.total)}</p>
                     </div>}
-                    <div className="space-y-6 mb-6">
+                    <fieldset className="mb-6 space-y-3">
+                      <legend className="sr-only">Choose payment method</legend>
+                      {quote?.paystack && <label className="flex items-start gap-3 border border-stone-300 p-4 cursor-pointer">
+                        <input type="radio" name="method" checked={method==='kv_paystack'} onChange={()=>setMethod('kv_paystack')} disabled={isSubmitting} />
+                        <span>Paystack<small className="block mt-1">Card, bank account, bank transfer or USSD where available</small></span>
+                      </label>}
+                      <label className="flex items-start gap-3 border border-stone-300 p-4 cursor-pointer">
+                        <input type="radio" name="method" checked={method==='opay_transfer'} onChange={()=>setMethod('opay_transfer')} disabled={isSubmitting} />
+                        <span>Bank transfer to OPay<small className="block mt-1">Transfer from your bank and upload a receipt for review.</small></span>
+                      </label>
+                    </fieldset>
+                    {method==='opay_transfer' && <div className="space-y-6 mb-6">
                       <div className="bg-[#faf9f7] border border-black/8 p-5 space-y-4">
                         <div>
                           <p className="font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70 mb-2">
@@ -773,7 +801,7 @@ const CheckoutPage = () => {
                           </label>
                         </div>
                       </div>
-                    </div>
+                    </div>}
 
                     <div className="flex items-center justify-between py-4 border-t border-b border-black/8 mb-6">
                       <span className="font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70">
@@ -786,11 +814,11 @@ const CheckoutPage = () => {
 
                     <button
                       type="button"
-                      onClick={handleOpaySubmit}
+                      onClick={submitPayment}
                       disabled={isSubmitting}
                       className="w-full h-12 bg-[#0a0a0a] text-white font-[clash_display] text-label tracking-[0.12em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      {isSubmitting ? 'Submitting…' : 'Submit OPay order'}
+                      {isSubmitting ? 'Submitting…' : method==='kv_paystack' ? 'Continue to Paystack' : 'Submit OPay order'}
                     </button>
 
                     {/* Security badge */}

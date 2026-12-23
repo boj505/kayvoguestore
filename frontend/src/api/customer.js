@@ -81,3 +81,7 @@ export async function customer(action, data = {}, token = null) {
     service.postMessage({requestId, payload: {...data, action, token}}, backend)
   })
 }
+
+window.addEventListener('pagehide', () => {
+  if (!frame && service) service.close()
+})

@@ -2,6 +2,8 @@
 defined('ABSPATH') || exit;
 const KV_SHOP = 'https://kayvoguestore.vercel.app';
 
+require_once __DIR__ . '/payments.php';
+
 function kv_fail($message, $status = 400) {
     wp_send_json_error(['message'=>$message], $status);
 }
@@ -38,8 +40,10 @@ function kv_auth($action, $data) {
         $u = check_password_reset_key($data['key'] ?? '', $data['login'] ?? '');
         if (!kv_customer($u) || strlen($password) < 8) kv_fail('Check your reset link and use at least 8 characters.');
         reset_password($u, $password);
+        kv_verify_mailbox($u);
         WP_Session_Tokens::get_instance($u->ID)->destroy_all();
-        return ['reset'=>true];
+        $session = WP_Session_Tokens::get_instance($u->ID)->create(time() + 7 * DAY_IN_SECONDS);
+        return ['user'=>kv_identity($u), 'token'=>$u->ID . '.' . $session];
     }
     if (!is_email($email) || !$password) kv_fail('Enter your email and password.');
     if ($action === 'register') {
@@ -83,7 +87,12 @@ function kv_checkout($user, $data, $submit) {
         $address[$field] = sanitize_text_field($data['billing'][$field] ?? '');
         if (!$address[$field] && !in_array($field, ['postcode','address_2'], true)) kv_fail('Complete your delivery details.');
     }
-    $address['email'] = $user->user_email;
+    $address['email'] = $user ? $user->user_email : trim($data['billing']['email'] ?? '');
+    if (!is_email($address['email'])) kv_fail('Enter a valid email.');
+    $uid = $user ? $user->ID : 0;
+    $online = ($data['payment_method'] ?? '') === 'kv_paystack';
+    if ($online && !kv_paystack_key()) kv_fail('Paystack is unavailable. Select bank transfer.');
+    if (get_woocommerce_currency() !== 'NGN') kv_fail('Check store currency.');
     $address['country'] = 'NG';
     $states = WC()->countries->get_states('NG');
     $state = array_search($address['state'], $states, true);
@@ -97,9 +106,13 @@ function kv_checkout($user, $data, $submit) {
     $ref = sanitize_text_field($data['reference'] ?? '');
     if ($submit) {
         if (!wp_is_uuid($ref, 4)) kv_fail('Missing checkout reference.');
-        $lock = 'kv_checkout_' . md5($user->ID . ':' . $ref);
+        $lock = 'kv_checkout_' . md5($uid . ':' . $address['email'] . ':' . $ref);
         $prior = get_transient($lock);
-        if ($prior && ($saved = wc_get_order($prior)) && $saved->get_customer_id() === $user->ID) return kv_order_summary($saved);
+        if ($prior && ($saved = wc_get_order($prior)) && $saved->get_customer_id() === $uid) {
+            if ($saved->get_payment_method() === 'kv_paystack' && $saved->has_status('pending'))
+                return ['url'=>$saved->get_meta('_kv_pay_url'), 'reference'=>$saved->get_meta('_kv_paystack')];
+            kv_fail('Order already received. Check your email before retrying.');
+        }
     }
     foreach ($lines as $line) {
         $id = absint($line['variation_id'] ?? $line['product_id'] ?? 0);
@@ -126,22 +139,24 @@ function kv_checkout($user, $data, $submit) {
     }
     if (abs($total - (float)($data['expectedTotal'] ?? -1)) > 0.01) kv_fail('Pricing has changed. Refresh your bag before paying.');
     // A quote uses real WooCommerce line items in memory, without creating an order.
-    if (!$submit) return ['total'=>$total,'items'=>$review, 'fee'=>$fee];
-    $bytes = base64_decode($data['receiptBase64'] ?? '', true);
-    if (!$bytes || strlen($bytes) > 2097152) kv_fail('Upload a receipt under 2 MB.');
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
-    if (!in_array($mime, ['image/jpeg','image/png','application/pdf'], true)) kv_fail('Choose a JPEG, PNG or PDF receipt.');
+    if (!$submit) return ['total'=>$total,'items'=>$review, 'fee'=>$fee, 'paystack'=>!!kv_paystack_key()];
+    if (!$online) {
+        $bytes = base64_decode($data['receiptBase64'] ?? '', true);
+        if (!$bytes || strlen($bytes) > 2097152) kv_fail('Upload a receipt under 2 MB.');
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+        if (!in_array($mime, ['image/jpeg','image/png','application/pdf'], true)) kv_fail('Choose a JPEG, PNG or PDF receipt.');
+    }
     if (!add_option($lock, time(), '', false)) kv_fail('This checkout is already processing. Check your orders before retrying.');
     try {
         $order = new WC_Order();
-        $order->set_customer_id($user->ID);
+        $order->set_customer_id($uid);
         $order->set_created_via('kayvogue');
         $order->set_address($address, 'billing');
         $order->set_address($address, 'shipping');
-        $order->set_payment_method('opay_transfer');
-        $order->set_payment_method_title('OPay Transfer');
+        $order->set_payment_method($online ? 'kv_paystack' : 'opay_transfer');
+        $order->set_payment_method_title($online ? 'Paystack' : 'OPay Transfer');
         $order->update_meta_data('_kv_reference', $ref);
-        $order->update_meta_data('_kv_receipt', [$mime, base64_encode($bytes)]);
+        if (!$online) $order->update_meta_data('_kv_receipt', [$mime, base64_encode($bytes)]);
         foreach ($items as $item) $order->add_item($item);
         $shipping = new WC_Order_Item_Shipping();
         $shipping->set_method_title('Delivery');
@@ -151,6 +166,11 @@ function kv_checkout($user, $data, $submit) {
         $order->set_total($total);
         $order->save();
         wc_reserve_stock_for_order($order);
+        if ($online) {
+            $start = kv_start_payment($order);
+            set_transient($lock, $order->get_id(), 7 * DAY_IN_SECONDS);
+            return $start;
+        }
         $order->update_status('on-hold', 'OPay receipt submitted for manual verification.');
         if (!$order->has_status('on-hold')) throw new Exception('Order status unavailable');
         set_transient($lock, $order->get_id(), 7 * DAY_IN_SECONDS);
@@ -168,6 +188,18 @@ function kv_checkout($user, $data, $submit) {
 function kv_handle_store($d) {
     $action = $d['action'] ?? '';
     if (in_array($action, ['register','login','forgot','reset'], true)) return kv_auth($action, $d);
+    if (in_array($action, ['review','submit','verify'], true)) {
+        $rate = 'kv_' . $action . '_' . md5($_SERVER['REMOTE_ADDR']);
+        $count = (int)get_transient($rate);
+        if ($count >= ($action === 'submit' ? 8 : 80)) kv_fail('Please retry later.', 429);
+        set_transient($rate, $count + 1, 600);
+        if ($action === 'verify') {
+            if (!preg_match('/^kv-([0-9]+)-[A-Za-z0-9]{32}$/D', $d['reference'] ?? '', $match))
+                kv_fail('Missing payment reference.');
+            return ['paid'=>kv_verify_payment((int)$match[1], $match[0])];
+        }
+        if (empty($d['token'])) return kv_checkout(null, $d, $action === 'submit');
+    }
     $parts = explode('.', $d['token'] ?? '', 2);
     $uid = absint($parts[0]);
     $user = $uid ? get_userdata($uid) : null;

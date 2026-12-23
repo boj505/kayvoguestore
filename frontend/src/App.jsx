@@ -9,7 +9,7 @@ import { Toaster } from 'sonner'
 import Login from './Pages/Login'
 import Register from './Pages/Register'
 import ForgotPassword from './Pages/ForgotPassword'
-import ResetPassword from './Pages/ResetPassword'
+import PaymentReturn from './Pages/PaymentReturn'
 import Profile from './Pages/Profile'
 import Shop from './Pages/Shop'
 import CategoriesPage from './Pages/CategoriesPage'
@@ -53,9 +53,10 @@ function App() {
             <Route path="/product/:id" element={<Product />} />
             <Route path="/wishlist" element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
             <Route path="/cart" element={<CartPage />} />
-            <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/payment-return" element={<PaymentReturn />} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-            <Route path="/order-confirmation" element={<ProtectedRoute><OrderConfirmation /></ProtectedRoute>} />
+            <Route path="/order-confirmation" element={<OrderConfirmation />} />
           </Route>
         </Routes>
       </BrowserRouter>

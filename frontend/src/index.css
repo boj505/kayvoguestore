@@ -59,3 +59,8 @@
   }
   .nav-action:hover, .nav-action:focus-visible { color: #792632; background-color: #f6efed; }
 }
+
+/* One locally served family, including buttons and inline editorial headings. */
+html, body, #root, #root *, dialog, dialog * {
+  font-family: "DM Sans Variable", sans-serif !important;
+}
