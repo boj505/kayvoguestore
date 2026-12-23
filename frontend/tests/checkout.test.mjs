@@ -28,7 +28,7 @@ test('Checkout keeps distinct variations of a single hoodie separate', () => {
   const lines = [['M','Oat'],['L','Burgundy']].map(([size, color]) => ({
     id: p.id, type: 'variable', synced: true, qty: 1, variationId: variationOf(p, size, color).id,
   }))
-  assert.equal(new URL(checkoutLink(lines)).searchParams.get('products'), '294:1,299:1')
-  assert.equal(checkoutLink([{...lines[0],variationId:undefined}]), '/cart')
+  assert.equal(checkoutLink(lines), '/checkout')
+  assert.deepEqual(lines.map(i => orderLine(i).variation_id), [294,299])
   assert.equal(variationOf(p, 'XXL', 'Oat'), undefined)
 })

@@ -1,3 +1,4 @@
+import { customer } from '../api/customer'
 import { orderLine } from '../api/checkout'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -260,7 +261,9 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
 // ─── Main Component ───────────────────────────────────────────────────
 const CheckoutPage = () => {
   const { cart, cartTotal, cartCount, clearCart, removeFromCart } = useCart()
-  const { user } = useAuth()
+  const { user, token } = useAuth()
+  const [reference] = useState(() => crypto.randomUUID())
+  const [quote, setQuote] = useState(null)
   const navigate  = useNavigate()
 
   const [step,         setStep]         = useState(1)
@@ -285,7 +288,7 @@ const CheckoutPage = () => {
   const totalPayable = cartTotal + (step >= 2 && form.state ? deliveryFee : 0)
 
   useEffect(() => {
-    if (user?.email) setForm(f => ({ ...f, email: user.email }))
+    if (user?.email) setForm(f => ({ ...f, email: user.email, firstName:user.firstName, lastName:user.lastName }))
   }, [user])
 
   const set = (field) => (e) => {
@@ -314,11 +317,27 @@ const CheckoutPage = () => {
     return e
   }
 
-  const goNext = (e) => {
+  const goNext = async (e) => {
     e.preventDefault()
     const errs = step === 1 ? validateStep1() : validateStep2()
     if (Object.keys(errs).length) { setErrors(errs); return }
     setErrors({})
+    if (step === 2) {
+      setIsSubmitting(true)
+      try {
+        const result = await customer('review', buildWooPayload(), token)
+        if (result.items.length !== cart.length || result.items.some((row, i) =>
+          row.product_id !== cart[i].id || row.quantity !== cart[i].qty ||
+          (cart[i].variationId && (row.variation_id !== cart[i].variationId ||
+            row.color !== cart[i].color || row.size !== cart[i].size)))) {
+          throw new Error('Your options changed. Check your bag before continuing.')
+        }
+        setQuote(result)
+      } catch (err) {
+        toast.error(err.message)
+        return
+      } finally { setIsSubmitting(false) }
+    }
     setStep(s => Math.min(s + 1, 3))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -332,6 +351,7 @@ const CheckoutPage = () => {
   const buildWooPayload = (receiptPayload = null) => {
     const fee = getDeliveryFee(form.state)
     const payload = {
+      reference, expectedTotal: cartTotal + fee,
       payment_method:       'opay_transfer',
       payment_method_title: 'OPay Transfer',
       set_paid:             false,
@@ -362,20 +382,9 @@ const CheckoutPage = () => {
     return payload
   }
 
-  const createWooOrder = async (payload) => {
-    const res = await fetch('/api/orders', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(payload),
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(err.message || 'Unable to create order.')
-    }
-    return res.json()
-  }
+  const createWooOrder = payload => customer('submit', payload, token)
 
-  const saveLocalOrder = (wooOrder, method = 'OPay Transfer') => {
+  const confirmation = (wooOrder, method = 'OPay Transfer') => {
     const order = {
       id:          wooOrder?.id ? `WC-${wooOrder.id}` : `ORD-${Date.now()}`,
       wooOrderId:  wooOrder?.id ?? null,
@@ -397,8 +406,6 @@ const CheckoutPage = () => {
         size: i.size,    color: i.color,
       })),
     }
-    const saved = JSON.parse(localStorage.getItem('kv_orders') || '[]')
-    localStorage.setItem('kv_orders', JSON.stringify([...saved, order]))
     return order
   }
 
@@ -410,6 +417,8 @@ const CheckoutPage = () => {
   })
 
   const handleOpaySubmit = async () => {
+    if (!quote || quote.total !== totalPayable) { toast.error('Review your bag and shipping first.'); return }
+    if (receiptFile?.size > 2097152) { toast.error('Upload a receipt under 2 MB.'); return }
     if (!receiptFile) { toast.error('Please upload your OPay payment receipt'); return }
     setIsSubmitting(true)
     try {
@@ -417,10 +426,10 @@ const CheckoutPage = () => {
       const wooOrder  = await createWooOrder(
         buildWooPayload({ filename: receiptFile.name, base64 })
       )
-      const order = saveLocalOrder(wooOrder)
+      const order = confirmation(wooOrder)
       clearCart()
       toast.success('Order submitted successfully!')
-      navigate('/order-confirmation', { state: { orderId: order.id } })
+      navigate('/order-confirmation', { state: { order } })
     } catch (err) {
       toast.error('Could not submit order. Please try again.')
       console.log(err)
@@ -675,10 +684,10 @@ const CheckoutPage = () => {
                       Back
                     </button>
                     <button
-                      type="submit"
+                      type="submit" disabled={isSubmitting}
                       className="flex-1 h-12 bg-[#0a0a0a] text-white font-[clash_display] text-label tracking-[0.12em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group"
                     >
-                      Continue to payment
+                      {isSubmitting ? 'Checking availability…' : 'Continue to payment'}
                       <ChevronRightOutlined
                         style={{ fontSize: 15 }}
                         className="group-hover:translate-x-0.5 transition-transform duration-200"
@@ -726,6 +735,13 @@ const CheckoutPage = () => {
                       </h2>
                     </div>
 
+                    {quote && <div className="mb-6 text-sm space-y-2">
+                      <p className="font-semibold">Verified order summary</p>
+                      {quote.items.map((item,i) => <p key={item.variation_id || item.product_id}>
+                        {cart[i]?.name} · {item.color} · Size {item.size} × {item.quantity} · {fmt(item.total)}
+                      </p>)}
+                      <p>Delivery {fmt(quote.fee)} · Total {fmt(quote.total)}</p>
+                    </div>}
                     <div className="space-y-6 mb-6">
                       <div className="bg-[#faf9f7] border border-black/8 p-5 space-y-4">
                         <div>
@@ -746,11 +762,11 @@ const CheckoutPage = () => {
                           <label className="flex items-center gap-3 h-11 px-4 border border-dashed border-black/20 cursor-pointer hover:border-black/40 transition-colors duration-200">
                             <UploadFileOutlined style={{ fontSize: 16 }} className="text-black/70" />
                             <span className="font-[clash_display] text-label tracking-[0.06em] text-black/80">
-                              {receiptFile ? receiptFile.name : 'Choose file (image or PDF)'}
+                              {receiptFile ? receiptFile.name : 'JPEG, PNG or PDF up to 2 MB'}
                             </span>
                             <input
                               type="file"
-                              accept="image/*,.pdf"
+                              accept="image/jpeg,image/png,application/pdf"
                               className="sr-only"
                               onChange={e => setReceiptFile(e.target.files?.[0] ?? null)}
                             />

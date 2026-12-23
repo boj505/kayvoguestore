@@ -93,23 +93,11 @@ const OrderConfirmation = () => {
   const [order, setOrder] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showReviewModal, setShowReviewModal] = useState(false)
-  const orderId = location.state?.orderId
-
   useEffect(() => {
-    const savedOrders = JSON.parse(localStorage.getItem('kv_orders') || '[]')
-    const filteredOrders = savedOrders.filter(
-      (o) =>
-        o.userId === user?.id ||
-        o.userEmail === user?.email ||
-        (!o.userId && !o.userEmail)
-    )
-    setOrder(
-      orderId
-        ? filteredOrders.find((o) => o.id === orderId) || filteredOrders[filteredOrders.length - 1]
-        : filteredOrders[filteredOrders.length - 1]
-    )
+    const current = location.state?.order
+    if (current?.userId === user?.id) setOrder(current)
     setLoading(false)
-  }, [orderId, user])
+  }, [location.state, user])
 
   // Show review modal after order confirmation is displayed
   useEffect(() => {
@@ -168,7 +156,7 @@ const OrderConfirmation = () => {
         {/* ── Top confirmation banner ── */}
         <div className="bg-[#111] text-white px-4 py-3 text-center anim-scale-in">
           <p className="text-label uppercase tracking-[0.12em] text-white/85">
-            Your order is confirmed · #{order.id}
+            Order received for payment review · #{order.id}
           </p>
         </div>
 

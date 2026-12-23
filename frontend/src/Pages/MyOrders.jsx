@@ -1,3 +1,5 @@
+import { customer } from '../api/customer'
+import { colorImage } from '../utils/variants'
 ﻿import React, { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { fetchProduct } from '../api/Woocommerce'
@@ -28,7 +30,20 @@ const getImageSrc = (src) => {
   return placeholder
 }
 
+function Progress({status}) {
+  const stage = {pending:0,'on-hold':1,processing:2,completed:3}[status]
+  if (stage === undefined) return <p className="px-5 pb-5 text-sm">{getStatus(status).label}</p>
+  return <ol aria-label="Order progress" className="grid grid-cols-4 gap-2 px-5 pb-5">
+    {['Received', 'Payment review', 'Processing', 'Completed'].map((label,i) =>
+      <li key={label} aria-current={i===stage ? 'step' : undefined}
+        className={'border-t-4 pt-2 text-xs ' + (i<=stage ? 'border-[#792632] text-black font-medium' : 'border-stone-200 text-stone-600')}>
+        {label}
+      </li>)}
+  </ol>
+}
+
 const STATUS_CONFIG = {
+  refunded: { label:'Refunded', dot:'#792632', bg:'#faf5f5', text:'#792632' },
   completed:  { label: 'Completed',  dot: '#0d7a5f', bg: '#f0fdf4', text: '#0d7a5f' },
   processing: { label: 'Processing', dot: '#2563eb', bg: '#eff6ff', text: '#2563eb' },
   paid:       { label: 'Paid',       dot: '#0d7a5f', bg: '#f0fdf4', text: '#0d7a5f' },
@@ -45,6 +60,7 @@ const getStatus = (status = '') => {
 
 const getItemImage = (item, products) => {
   const raw =
+    colorImage({id:item.product_id}, item.color) ||
     item.image?.src ||
     item.image ||
     item.product?.images?.[0]?.src ||
@@ -219,6 +235,7 @@ const OrderCard = ({ order, products, index }) => {
         </div>
       </button>
 
+      <Progress status={order.status}/>
       {/* Mobile total */}
       <div className="sm:hidden px-5 pb-4 flex justify-between items-center border-t border-black/[0.05] pt-3">
         <p className="text-label uppercase tracking-[0.12em] text-gray-400">Total</p>
@@ -329,75 +346,40 @@ const OrderCard = ({ order, products, index }) => {
 /* ─────────────────────────── Main ─────────────────────────── */
 
 const MyOrders = () => {
-  const { user, loading: authLoading } = useAuth()
+  const { token, loading: authLoading } = useAuth()
   const [orders, setOrders]     = useState([])
   const [products, setProducts] = useState({})
   const [loading, setLoading]   = useState(true)
   const [notice, setNotice]     = useState('')
 
-  const getLocalOrders = useCallback(() => {
-    const userEmail = user?.email?.toLowerCase()
-    try {
-      const saved = JSON.parse(localStorage.getItem('kv_orders') || '[]')
-      if (!Array.isArray(saved)) return []
-      return saved.filter(
-        (o) =>
-          String(o.userId) === String(user?.id) ||
-          (o.userEmail && o.userEmail.toLowerCase() === userEmail)
-      )
-    } catch {
-      return []
-    }
-  }, [user?.email, user?.id])
-
   const loadOrders = useCallback(async () => {
-    if (!user?.email) { setOrders([]); setLoading(false); return }
-    setLoading(true)
-    setNotice('')
-
+    if (!token) return
     try {
-      const res = await fetch(`/api/orders?email=${encodeURIComponent(user.email)}&per_page=100`)
-      if (!res.ok) {
-        const payload = await res.json().catch(() => ({}))
-        throw new Error(payload.message || 'Unable to fetch orders.')
-      }
-
-      const fetched = (await res.json()) || []
-      const local   = getLocalOrders()
-      const combined = fetched.length > 0 ? fetched : local
-
-      if (fetched.length === 0 && local.length > 0) {
-        setNotice('Showing locally saved orders — sync will retry shortly.')
-      }
-
-      const ids = [...new Set(
-        combined.flatMap((o) => (o.line_items || []).map((li) => li.product_id).filter(Boolean))
-      )]
-
-      const productMap = {}
-      await Promise.all(
-        ids.map(async (id) => {
-          try { productMap[id] = await fetchProduct(id) }
-          catch { /* silent */ }
-        })
-      )
-
-      setProducts(productMap)
-      setOrders(combined)
-    } catch {
-      const local = getLocalOrders()
-      setOrders(local)
-      if (local.length > 0) setNotice('Showing offline order history. Pull-to-refresh will retry.')
+      const rows = await customer('orders', {}, token)
+      const ids = new Set(rows.flatMap(o => o.line_items.map(i => i.product_id)))
+      const photos = {}
+      await Promise.all([...ids].map(async id => {
+        try { photos[id] = await fetchProduct(id) } catch { /* removed product */ }
+      }))
+      setProducts(photos)
+      setOrders(rows)
+      setNotice('')
+    } catch (err) {
+      setNotice(err.message)
     } finally {
       setLoading(false)
     }
-  }, [user?.email, getLocalOrders])
+  }, [token])
 
   useEffect(() => {
-    if (!authLoading) loadOrders()
-    const onFocus = () => { if (!authLoading) loadOrders() }
-    window.addEventListener('focus', onFocus)
-    return () => { window.removeEventListener('focus', onFocus) }
+    if (authLoading) return
+    loadOrders()
+    const timer = setInterval(() => { if (!document.hidden) loadOrders() }, 60000)
+    window.addEventListener('focus', loadOrders)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', loadOrders)
+    }
   }, [authLoading, loadOrders])
 
   return (
@@ -413,6 +395,7 @@ const MyOrders = () => {
           </h2>
         </div>
 
+        <button onClick={loadOrders} disabled={loading} className="text-sm underline mb-5">Refresh order status</button>
         {/* Notice banner */}
         {notice && (
           <div className="anim-fade-up mb-6 border border-amber-200 bg-amber-50 px-5 py-3">
@@ -437,7 +420,7 @@ const MyOrders = () => {
         )}
 
         {/* Empty state */}
-        {!authLoading && !loading && orders.length === 0 && (
+        {!authLoading && !loading && !notice && orders.length === 0 && (
           <div className="anim-fade-up border border-black/[0.07] bg-white px-8 py-16 text-center">
             <svg viewBox="0 0 48 48" fill="none" className="w-10 h-10 mx-auto mb-5 text-gray-300">
               <rect x="8" y="14" width="32" height="26" rx="1" stroke="currentColor" strokeWidth="1.5" />

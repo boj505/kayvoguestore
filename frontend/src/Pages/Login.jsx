@@ -1,16 +1,17 @@
+import { customer } from '../api/customer'
 import React, { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { findUserByEmail, hashPassword, validateEmail } from '../utils/authHelpers'
+import { validateEmail } from '../utils/authHelpers'
 
 /* ── Pick a random brand image each mount ── */
 const IMGS = [
-  '../../src/assets/hd10.jpg',
-  '../../src/assets/sw1.jpg',
-  '../../src/assets/sw5.jpg',
-  '../../src/assets/sw8.jpg',
-  '../../src/assets/sw9.jpg',
-  '../../src/assets/hd7.jpg',
+  new URL('../assets/hd10.jpg', import.meta.url).href,
+  new URL('../assets/sw1.jpg', import.meta.url).href,
+  new URL('../assets/sw5.jpg', import.meta.url).href,
+  new URL('../assets/sw8.jpg', import.meta.url).href,
+  new URL('../assets/sw9.jpg', import.meta.url).href,
+  new URL('../assets/hd7.jpg', import.meta.url).href,
 ]
 const randomImg = IMGS[Math.floor(Math.random() * IMGS.length)]
 
@@ -145,20 +146,12 @@ const Login = () => {
 
     setLoading(true)
     try {
-      const user = findUserByEmail(email)
-      if (!user) {
-        setError('Account not found. Please register first.')
-        triggerShake(); return
-      }
-
-      const passwordHash = await hashPassword(password)
-      if (passwordHash !== user.passwordHash) {
-        setError('Incorrect password. Please try again.')
-        triggerShake(); return
-      }
-
-      login({ id: user.id, name: user.name, firstName: user.firstName, lastName: user.lastName, email: user.email }, user.token)
+      const result = await customer('login', {email:email.trim(), password})
+      login(result.user, result.token)
       navigate(from, { replace: true })
+    } catch (err) {
+      setError(err.message)
+      triggerShake()
     } finally {
       setLoading(false)
     }
@@ -190,7 +183,7 @@ const Login = () => {
               </h1>
               <p className="mt-3 text-xs text-gray-400 leading-6">
                 New here?{' '}
-                <Link to="/register" className="text-[#111] underline underline-offset-2 hover:no-underline transition-all">
+                <Link to="/register" state={location.state} className="text-[#111] underline underline-offset-2 hover:no-underline transition-all">
                   Create an account
                 </Link>
               </p>

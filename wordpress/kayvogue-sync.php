@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KayVogue Catalog Sync
  * Description: Sends the public WooCommerce catalog to the KayVogue storefront on activation, after edits and every ten minutes via WP-Cron.
- * Version: 1.1.0
+ * Version: 1.2.0
  */
 defined('ABSPATH') || exit;
 
@@ -134,3 +134,4 @@ add_action('admin_menu', function() {
         echo '</form></div>';
     });
 });
+require_once __DIR__ . '/customer.php';

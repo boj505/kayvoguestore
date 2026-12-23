@@ -37,7 +37,7 @@ const formatCategory = (cat, index) => {
     name: cat.name,
     slug: cat.slug,
     count: `${cat.count || 0} pieces`,
-    image: imageUrl
+    image: imageUrl?.startsWith('/') ? imageUrl : imageUrl
       ? `/api/proxy-image?src=${encodeURIComponent(imageUrl)}`
       : fallbackImage,
     fallbackImage,

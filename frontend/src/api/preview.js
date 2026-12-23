@@ -9,7 +9,7 @@ export function selectCatalog(products, q, groups = false) {
   if (groups) {
     for (const item of products) {
       for (const c of item.categories || []) {
-        categories.set(c.id, {...c, count: (categories.get(c.id)?.count || 0) + 1})
+        categories.set(c.id, {...c, image: c.image || categories.get(c.id)?.image || item.images?.[0], count: (categories.get(c.id)?.count || 0) + 1})
       }
     }
   }

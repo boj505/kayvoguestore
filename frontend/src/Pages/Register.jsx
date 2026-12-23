@@ -1,26 +1,17 @@
+import { customer } from '../api/customer'
 import React, { useState, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import {
-  findUserByEmail,
-  findUserByName,
-  getSavedUsers,
-  hashPassword,
-  normalizeEmail,
-  normalizeName,
-  saveUsers,
-  validateEmail,
-  generateAuthToken,
-} from '../utils/authHelpers'
+import { validateEmail } from '../utils/authHelpers'
 
 /* ── Pick a random brand image each mount ── */
 const IMGS = [
-  '../../src/assets/hd10.jpg',
-  '../../src/assets/sw1.jpg',
-  '../../src/assets/sw5.jpg',
-  '../../src/assets/hd9.jpg',
-  '../../src/assets/hd6.jpg',
-  '../../src/assets/hd7.jpg',
+  new URL('../assets/hd10.jpg', import.meta.url).href,
+  new URL('../assets/sw1.jpg', import.meta.url).href,
+  new URL('../assets/sw5.jpg', import.meta.url).href,
+  new URL('../assets/hd9.jpg', import.meta.url).href,
+  new URL('../assets/hd6.jpg', import.meta.url).href,
+  new URL('../assets/hd7.jpg', import.meta.url).href,
 ]
 const randomImg = IMGS[Math.floor(Math.random() * IMGS.length)]
 
@@ -171,6 +162,7 @@ const Register = () => {
   const [shaking, setShaking]   = useState(false)
   const [agree, setAgree]       = useState(false)
 
+  const location = useLocation()
   const { login } = useAuth()
   const navigate  = useNavigate()
   const strength  = getStrength(password)
@@ -207,43 +199,14 @@ const Register = () => {
       triggerShake(); return
     }
 
-    const normalizedEmail = normalizeEmail(email)
-    const normalizedName  = normalizeName(name)
-
-    const existingEmail = findUserByEmail(normalizedEmail)
-    const existingName  = findUserByName(normalizedName)
-
-    if (existingEmail && existingEmail.name !== name.trim()) {
-      setError('This email is already linked to a different account.')
-      triggerShake(); return
-    }
-    if (existingName && existingName.email !== normalizedEmail) {
-      setError('This name is already linked to a different account.')
-      triggerShake(); return
-    }
-    if (existingEmail || existingName) {
-      setError('An account already exists. Please sign in.')
-      triggerShake(); return
-    }
-
     setLoading(true)
     try {
-      const passwordHash = await hashPassword(password)
-      const userId = crypto.randomUUID?.() || `user-${Date.now()}`
-      const userData = {
-        id: userId,
-        name: name.trim(),
-        firstName: name.trim().split(' ')[0],
-        lastName: name.trim().split(' ')[1] || '',
-        email: normalizedEmail,
-        passwordHash,
-        token: generateAuthToken(),
-        createdAt: new Date().toISOString(),
-      }
-
-      saveUsers([...getSavedUsers(), userData])
-      login({ id: userData.id, name: userData.name, firstName: userData.firstName, lastName: userData.lastName, email: userData.email }, userData.token)
-      navigate('/profile', { replace: true })
+      const result = await customer('register', {name:name.trim(), email:email.trim(), password})
+      login(result.user, result.token)
+      navigate(location.state?.from?.pathname || '/profile', { replace: true })
+    } catch (err) {
+      setError(err.message)
+      triggerShake()
     } finally {
       setLoading(false)
     }
@@ -301,7 +264,7 @@ const Register = () => {
               </h1>
               <p className="mt-3 text-xs text-gray-400 leading-6">
                 Already a member?{' '}
-                <Link to="/login" className="text-[#111] underline underline-offset-2 hover:no-underline transition-all">
+                <Link to="/login" state={location.state} className="text-[#111] underline underline-offset-2 hover:no-underline transition-all">
                   Sign in
                 </Link>
               </p>

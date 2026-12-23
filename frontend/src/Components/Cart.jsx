@@ -454,17 +454,7 @@ const Cart = ({ handleCart }) => {
                 Continue Shopping
               </button>
 
-              {/* Payment icons */}
-              <div className="pt-1 flex items-center justify-center gap-2 flex-wrap">
-                {['Visa', 'Mastercard', 'Verve'].map((p) => (
-                  <span
-                    key={p}
-                    className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 border border-black/10 px-2 py-1"
-                  >
-                    {p}
-                  </span>
-                ))}
-              </div>
+              <Link to="/cart" onClick={handleCart} className="block text-center underline underline-offset-4 text-sm">View full bag</Link>
             </div>
           </>
         )}

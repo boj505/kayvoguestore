@@ -2,7 +2,7 @@ import { useCatalog } from '../api/Woocommerce'
 import { colorImage } from '../utils/variants'
 import { useLocation } from 'react-router-dom'
 import { colorsOf, swatches, sizesOf } from '../utils/variants'
-import { variationOf, checkoutLink } from '../api/checkout'
+import { variationOf } from '../api/checkout'
 import React, { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -292,10 +292,7 @@ const handleViewedAddToCart = (p) =>
       toast.error('This selection is unavailable.')
       return
     }
-    if (buyNow && product.synced) {
-      window.location.assign(checkoutLink([{...product.source, qty: quantity, variationId: variant?.id}]))
-      return
-    }
+    if (buyNow && variant && cart.cart.some(item => item.variationId === variant.id && item.qty === quantity)) return navigate('/checkout')
     if (!cart.addToCart(product.source, activeSize, color, quantity)) return
     if (buyNow) return navigate('/checkout')
     setAdding(true)

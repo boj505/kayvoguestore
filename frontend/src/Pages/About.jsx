@@ -1,3 +1,5 @@
+import storyHoodie from '../assets/hd9.jpg'
+import storySweatshirt from '../assets/sw1.jpg'
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -467,7 +469,7 @@ const About = () => {
                 {/* Tall left card */}
                 <div className="row-span-2 bg-[#e8e3dc] overflow-hidden relative">
                   <img
-                    src="../../src/assets/hd9.jpg"
+                    src={storyHoodie}
                     alt="KayVogue piece"
                     className="w-full h-full object-cover object-top"
                     onError={e => { e.target.style.display = 'none' }}
@@ -477,7 +479,7 @@ const About = () => {
                 {/* Short top-right */}
                 <div className="bg-[#ddd8d0] overflow-hidden relative">
                   <img
-                    src="../../src/assets/sw1.jpg"
+                    src={storySweatshirt}
                     alt="KayVogue style"
                     className="w-full h-full object-cover object-top"
                     onError={e => { e.target.style.display = 'none' }}
