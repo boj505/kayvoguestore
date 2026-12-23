@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KayVogue Catalog Sync
  * Description: Sends the public WooCommerce catalog to the KayVogue storefront on activation, after edits and every ten minutes via WP-Cron.
- * Version: 1.0.0
+ * Version: 1.1.0
  */
 defined('ABSPATH') || exit;
 
@@ -59,6 +59,20 @@ function kv_catalog_push() {
                 'short_description'=>wp_strip_all_tags(strip_shortcodes($p->get_short_description())),
                 'attributes'=>$attributes, 'categories'=>$cats, 'images'=>kv_public_photos($p)
             ];
+            if ($p->is_type('variable')) {
+                $row['variations'] = [];
+                foreach ($p->get_children() as $child) {
+                    $v = wc_get_product($child);
+                    if (!$v || $v->get_status() !== 'publish') continue;
+                    $attrs = $v->get_attributes();
+                    $row['variations'][] = [
+                        'id'=>$child, 'color'=>$attrs['color'] ?? $attrs['pa_color'] ?? '',
+                        'size'=>$attrs['size'] ?? $attrs['pa_size'] ?? '',
+                        'price'=>$v->get_price(), 'available'=>$v->is_in_stock() && $v->is_purchasable(),
+                        'stock'=>$v->managing_stock() ? $v->get_stock_quantity() : null
+                    ];
+                }
+            }
             $bytes += strlen(wp_json_encode($row));
             if ($bytes > 19000000) return 'Catalog is too large. Reduce the WooCommerce thumbnail dimensions.';
             $products[] = $row;

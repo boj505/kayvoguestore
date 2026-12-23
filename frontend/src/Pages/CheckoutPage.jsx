@@ -1,3 +1,4 @@
+import { orderLine } from '../api/checkout'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -348,7 +349,7 @@ const CheckoutPage = () => {
         city:       form.city,      state:     form.state,
         country:    form.country,   postcode:  form.zipCode,
       },
-      line_items:     cart.map(i => ({ product_id: i.id, quantity: i.qty })),
+      line_items:     cart.map(orderLine),
       shipping_total: fee.toFixed(2),
       shipping_lines: [{ method_id: 'flat_rate', method_title: 'Delivery', total: fee.toFixed(2) }],
       customer_note:  'OPay transfer payment. Receipt uploaded for review.',

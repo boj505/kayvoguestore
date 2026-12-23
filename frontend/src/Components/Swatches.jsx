@@ -15,6 +15,6 @@ export default function Swatches({ product, selected, onChange }) {
           className={'block w-5 h-5 rounded-full border border-black/15 hover:scale-110 transition-transform ' + (current === i ? 'outline outline-offset-2 outline-black' : '')} />
       </button>
     ))}
-    <span className="text-sm text-stone-700 ml-1" aria-live="polite">{colors[current]}{current > 0 ? ' · AI preview' : ''}</span>
+    <span className="text-sm text-stone-700 ml-1" aria-live="polite">{colors[current]}</span>
   </div>
 }

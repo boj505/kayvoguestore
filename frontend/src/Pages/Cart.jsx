@@ -99,7 +99,7 @@ export default function CartPage() {
                         <span className="min-w-[32px] text-center font-[clash_display] text-sm">{item.qty}</span>
                         <button
                           type="button"
-                          onClick={() => handleQtyChange(item.key, item.qty + 1)}
+                          onClick={() => handleQtyChange(item.key, item.qty + 1)} disabled={item.maxQty != null && item.qty >= item.maxQty}
                           className="h-9 w-9 text-black/70"
                         >
                           <AddOutlined style={{ fontSize: 16 }} />

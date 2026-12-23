@@ -2,7 +2,7 @@ import { useCatalog } from '../api/Woocommerce'
 import { colorImage } from '../utils/variants'
 import { useLocation } from 'react-router-dom'
 import { colorsOf, swatches, sizesOf } from '../utils/variants'
-import { optionsLink, checkoutLink } from '../api/checkout'
+import { variationOf, checkoutLink } from '../api/checkout'
 import React, { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -277,64 +277,35 @@ const handleViewedAddToCart = (p) =>
   cart?.addToCart?.({ ...p, images: p.images?.map(getImageSrc) })
   const handleViewedToggleWishlist = (product) => wishlist.toggleWishlist(product)
 
-  const handleAddToCart = () => {
-    if (optionsLink(product)) return window.location.assign(optionsLink(product))
-    if (!product.synced && !activeSize) {
-      toast.error('Please select a size to continue', { duration: 2500 })
+  const color = product?.colors[activeColor]?.label
+  const variant = variationOf(product?.source, activeSize, color)
+  const unavailable = product?.unavailable || (product?.type === 'variable' && activeSize && !variant?.available)
+  const maxQty = variant?.stock ?? product?.stockLeft
+
+  const purchase = (buyNow) => {
+    if (product.sizes.length && !activeSize) {
+      toast.error('Choose a size first.')
       infoPanelRef.current?.querySelector('[data-size-section]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
-     // ✅ Proxy images before sending to cart
-  const cartProduct = {
-    ...product,
-    images: product.images.map(getImageSrc),
-  }
-
-    cart?.addToCart?.(
-      cartProduct,
-      activeSize,
-      hasColors ? product.colors[activeColor]?.label : undefined,
-      quantity,
-    )
-
-    setAdding(true)
-    setTimeout(() => {
-      setAdding(false)
-      toast.success(`${product.name} added to bag`, {
-        duration: 3000,
-        description: `${hasColors ? product.colors[activeColor]?.label + ' · ' : ''}Size ${activeSize} · Qty ${quantity}`,
-      })
-    }, 800)
-  }
-
-  const handleBuyNow = () => {
-    if (product.synced && !optionsLink(product)) return window.location.assign(checkoutLink([{ ...product, qty: quantity }]))
-    if (optionsLink(product)) return window.location.assign(optionsLink(product))
-    if (!product.synced && !activeSize) {
-      toast.error('Please select a size to continue', { duration: 2500 })
-      infoPanelRef.current?.querySelector('[data-size-section]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (unavailable || (maxQty != null && quantity > maxQty)) {
+      toast.error('This selection is unavailable.')
       return
     }
-      // ✅ Proxy images before sending to cart
-  const cartProduct = {
-    ...product,
-    images: product.images.map(getImageSrc),
-  }
-
-
-    cart?.addToCart?.(
-      cartProduct,
-      activeSize,
-      hasColors ? product.colors[activeColor]?.label : undefined,
-      quantity,
-    )
-
+    if (buyNow && product.synced) {
+      window.location.assign(checkoutLink([{...product.source, qty: quantity, variationId: variant?.id}]))
+      return
+    }
+    if (!cart.addToCart(product.source, activeSize, color, quantity)) return
+    if (buyNow) return navigate('/checkout')
     setAdding(true)
-    setTimeout(() => {
-      setAdding(false)
-      navigate('/checkout')
-    }, 200)
+    setTimeout(() => setAdding(false), 600)
+    toast.success(product.name + ' added to bag', {
+      description: [color, activeSize && 'Size ' + activeSize, 'Qty ' + quantity].filter(Boolean).join(' · '),
+    })
   }
+  const handleAddToCart = () => purchase(false)
+  const handleBuyNow = () => purchase(true)
 
   const loadRecentlyViewedProducts = async (currentProductId) => {
     const ids = getRecentlyViewedIds().filter((id) => id !== currentProductId)
@@ -374,6 +345,7 @@ const handleViewedAddToCart = (p) =>
         loadedRoute.current = route
         setProduct(buildProductData(response))
         setMainImg(0)
+        setQuantity(1)
         const options = new URLSearchParams(search)
         setActiveColor(Math.max(0, colorsOf(response).indexOf(options.get('color'))))
         setActiveSize(sizesOf(response).includes(options.get('size')) ? options.get('size') : null)
@@ -408,6 +380,7 @@ const handleViewedAddToCart = (p) =>
 
   const handleColorSelect = (idx, imgIdx) => {
     setActiveColor(idx)
+    setQuantity(1)
     setMainImg(colorImage(product, product.colors[idx].label) ? 0 : Math.min(imgIdx, (product?.images?.length || 1) - 1))
   }
 
@@ -844,7 +817,6 @@ const handleViewedAddToCart = (p) =>
                     </span>
                     <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#5a5048' }}>
                       {product.colors[activeColor]?.label}
-                      {colorPhoto && ' · AI preview · Original color is ' + product.colors[0].label}
                     </span>
                   </div>
                   <div className="flex gap-3 flex-wrap">
@@ -917,7 +889,7 @@ const handleViewedAddToCart = (p) =>
                   {product.sizes.map((s) => {
                     const isActive = activeSize === s
                     return (
-                      <button key={s} aria-pressed={activeSize===s} onClick={() => setActiveSize(s)}
+                      <button key={s} aria-pressed={activeSize===s} onClick={() => {setActiveSize(s); setQuantity(1)}}
                         onMouseEnter={() => setHoveredSize(s)}
                         onMouseLeave={() => setHoveredSize(null)}
                         className={`size-pill font-semibold rounded-md transition-all duration-200 ${isActive ? 'active' : ''}`}
@@ -962,7 +934,7 @@ const handleViewedAddToCart = (p) =>
               {/* Stock + Urgency */}
               {product.stockLeft != null && <StockBar left={product.stockLeft} />}
 
-              {product.unavailable ? (
+              {unavailable ? (
                 <p className="border-y border-stone-200 py-4 text-sm uppercase tracking-widest">Out of stock</p>
               ) : <>
               {/* Quantity */}
@@ -980,13 +952,13 @@ const handleViewedAddToCart = (p) =>
                     className="w-10 text-center font-medium">
                     {quantity}
                   </span>
-                  <button onClick={() => setQuantity((p) => p + 1)}
+                  <button disabled={!activeSize || (maxQty != null && quantity >= maxQty)} onClick={() => setQuantity((p) => p + 1)}
                     className="w-10 h-10 flex items-center justify-center text-[#7a7068] hover:text-[#0a0a0a] transition-colors">
                     <AddOutlined style={{ fontSize: 15 }} />
                   </button>
                 </div>
                 <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55' }}>
-                  {product.stockLeft != null ? product.stockLeft + ' available' : 'Stock confirmed at checkout'}
+                  {maxQty != null ? maxQty + ' available' : 'Stock confirmed at checkout'}
                 </span>
               </div>
 
@@ -1200,10 +1172,10 @@ const handleViewedAddToCart = (p) =>
                 className="uppercase truncate mt-0.5">
                 {activeSize
                   ? `Size ${activeSize}${hasColors ? ` · ${product.colors[activeColor]?.label}` : ''}`
-                  : product.synced ? product.category : 'Select a size above'}
+                  : product.synced && !product.sizes.length ? product.category : 'Select a size above'}
               </span>
             </div>
-            {product.unavailable ? <span className="py-3 text-sm uppercase">Out of stock</span> : <>
+            {unavailable ? <span className="py-3 text-sm uppercase">Out of stock</span> : <>
             <button onClick={handleAddToCart}
               className={`flex-1 h-12 font-semibold uppercase tracking-widest text-white rounded-lg transition-all duration-300 ${adding ? 'btn-shimmer' : 'bg-[#0a0a0a] hover:bg-[#1a1a1a]'}`}
               style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.18em' }}>

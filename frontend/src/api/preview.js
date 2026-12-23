@@ -2,7 +2,7 @@ import rows from './preview.json'
 const photos = import.meta.glob('../assets/{hd17,sw6,jg13,hd3,sw17,hd5,jg8,sw22,jg14,hd8,sw20,hd7,sw12,jg11,hd18,sw23,hd13,jg15,sw15,hd2}.jpg', { eager: true, import: 'default' })
 export const previews = rows.map(({file, ...item}) => ({
   ...item, images: [{src: photos['../assets/' + file]}], preview: true, synced: true,
-  type: 'variable', stock_status: 'outofstock', status: 'publish', rating_count: 0, average_rating: '0'
+  type: 'variable', stock_status: item.variations.some(v => v.available) ? 'instock' : 'outofstock', status: 'publish', rating_count: 0, average_rating: '0'
 }))
 export function selectCatalog(products, q, groups = false) {
   const categories = new Map()

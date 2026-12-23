@@ -65,7 +65,7 @@ export default function ProductCard({
   }
 
   const handleCart = () => {
-    if (optionsLink(product)) return window.location.assign(optionsLink(product))
+    if (optionsLink(product)) return navigate(path)
     setAdded(true)
     onAddToCart?.(product)
     setTimeout(() => setAdded(false), 1800)
@@ -173,7 +173,7 @@ export default function ProductCard({
         {/* Mobile cart button (always visible on small screens) */}
         <button
           onClick={handleCart}
-          aria-label="Add to cart"
+          aria-label={optionsLink(product) ? 'Select options' : 'Add to cart'}
           className="sm:hidden absolute right-3 bottom-3 flex h-9 w-9 items-center justify-center bg-white/90 backdrop-blur-sm shadow-sm"
         >
           <AddOutlined style={{ fontSize: 16 }} />

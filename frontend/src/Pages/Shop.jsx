@@ -310,7 +310,7 @@ export default function Shop() {
 
         {/* Active filters */}
         <div className="mb-10">
-          {products.some(p => p.preview) && <p className="mb-4 text-sm text-stone-600">Showing saved previews while the store reconnects.</p>}
+          {products.some(p => p.preview) && <p className="mb-4 text-sm text-stone-600">Showing the saved catalog. WooCommerce confirms stock at checkout.</p>}
           <div className="flex gap-4 flex-wrap items-center mb-4">
             <select aria-label="Filter by color" className="border-b py-2 text-sm bg-transparent" value={color} onChange={e => setColor(e.target.value)}>
               <option value="">All colors</option>

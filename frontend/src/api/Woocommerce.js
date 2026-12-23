@@ -4,7 +4,7 @@ import { previews, selectCatalog } from './preview'
 const origin = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 const BASE_URL = origin.endsWith('/api') ? origin : origin + '/api'
 
-// All storefront sections share one refresh. Only the read-only previews ship with the app.
+// All storefront sections share one refresh. WooCommerce checks inventory again at checkout.
 let catalog = previews
 let pending
 let nextRefresh = 0

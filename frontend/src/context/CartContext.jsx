@@ -1,3 +1,6 @@
+import { variationOf } from '../api/checkout'
+import { colorImage } from '../utils/variants'
+import { toast } from 'sonner'
 import { createContext, useContext, useState, useEffect } from 'react'
 
 const CartContext = createContext()
@@ -31,6 +34,9 @@ export const CartProvider = ({ children }) => {
 
         return {
           key,
+          type: item.type,
+          variationId: item.variationId,
+          maxQty: item.maxQty,
           synced: item.synced === true,
           id,
           name: item.name ?? item.title ?? item.product ?? '',
@@ -52,9 +58,19 @@ export const CartProvider = ({ children }) => {
   }, [cart])
 
   const addToCart = (product, size, color, qty = 1) => {
-    if (product.stock_status === 'outofstock') return
+    const variant = variationOf(product, size, color)
+    if (product.stock_status === 'outofstock' || (product.type === 'variable' && !variant?.available)) {
+      toast.error('Choose an available color and size.')
+      return false
+    }
+    const maxQty = variant?.stock ?? product.stock_quantity
+    const key = variant ? 'variation-' + variant.id : [product.id, size, color].join('-')
+    const current = cart.find(i => i.key === key)?.qty || 0
+    if (maxQty != null && current + qty > maxQty) {
+      toast.error(current ? 'You already have all available units in your bag.' : 'Not enough stock for this quantity.')
+      return false
+    }
     setCart((prev) => {
-      const key = `${product.id}-${size}-${color}`
       const exists = prev.find((i) => i.key === key)
       
       // Extract image with proper WooCommerce fallbacks
@@ -72,22 +88,26 @@ export const CartProvider = ({ children }) => {
       
       if (exists) {
         return prev.map((i) =>
-          i.key === key ? { ...i, qty: i.qty + qty } : i
+          i.key === key ? { ...i, qty: Math.min(maxQty ?? Infinity, i.qty + qty) } : i
         )
       }
       return [...prev, {
         key,
+        type: product.type,
+        variationId: variant?.id,
+        maxQty,
         synced: product.synced === true,
         id:       product.id,
         name:     product.name,
-        price:    parseFloat(product.price),
-        img:      img,
+        price:    parseFloat(variant?.price ?? product.price),
+        img:      colorImage(product, color) || img,
         category: product.categories?.[0]?.name ?? '',
         size,
         color,
         qty,
       }]
     })
+    return true
   }
 
   const removeFromCart = (keyOrId) => {
@@ -102,7 +122,7 @@ export const CartProvider = ({ children }) => {
   const updateQty = (keyOrId, qty) => {
     if (qty < 1) return removeFromCart(keyOrId)
     setCart((prev) =>
-      prev.map((i) => (i.key === keyOrId || String(i.id) === String(keyOrId)) ? { ...i, qty } : i)
+      prev.map((i) => (i.key === keyOrId || String(i.id) === String(keyOrId)) ? { ...i, qty: Math.min(qty, i.maxQty ?? Infinity) } : i)
     )
   }
 

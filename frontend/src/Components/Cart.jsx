@@ -146,7 +146,7 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
     >
       {/* ── Product image ── */}
       <Link
-        to={`/product/${item.id}`}
+        to={'/product/' + item.id + '?' + new URLSearchParams({color:item.color, size:item.size})}
         className="flex-none relative overflow-hidden bg-[#f0ece6] hover:opacity-90 transition-opacity duration-200"
         style={{ width: 96, height: 116 }}
       >
@@ -169,7 +169,7 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
             <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
               {item.category}
             </p>
-            <Link to={`/product/${item.id}`}>
+            <Link to={'/product/' + item.id + '?' + new URLSearchParams({color:item.color, size:item.size})}>
               <h3
                 className="text-[#0a0a0a] leading-snug hover:opacity-60 transition-opacity duration-200"
                 style={{ fontFamily: '"Cormorant Garamond", serif', fontStyle: 'italic', fontWeight: 300, fontSize: '1.1rem' }}
@@ -214,7 +214,7 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
               {item.qty}
             </span>
             <button
-              onClick={() => onQtyChange(item.key, item.qty + 1)}
+              onClick={() => onQtyChange(item.key, item.qty + 1)} disabled={item.maxQty != null && item.qty >= item.maxQty}
               aria-label="Increase quantity"
               className="w-8 h-8 flex items-center justify-center text-black/70 hover:text-black transition-colors duration-150"
             >

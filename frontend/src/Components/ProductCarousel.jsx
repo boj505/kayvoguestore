@@ -217,7 +217,7 @@ const ProductCard = ({ product }) => {
   const handleBag = (e) => {
     e.preventDefault()
     e.stopPropagation()
-    if (optionsLink(product)) return window.location.assign(optionsLink(product))
+    if (optionsLink(product)) return window.location.assign(path)
     addToCart?.({
       synced: product.synced,
       id:       product.id,
@@ -286,7 +286,7 @@ const ProductCard = ({ product }) => {
           {product.stock_status !== 'outofstock' && (
           <button
             onClick={handleBag}
-            aria-label="Add to bag"
+            aria-label={optionsLink(product) ? 'Select options' : 'Add to bag'}
             className={`icon-btn ${bagAdded ? 'added-bag' : ''}`}
           >
             <IconBag />

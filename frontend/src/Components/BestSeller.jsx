@@ -97,7 +97,7 @@ function Spotlight({ pick }) {
   const handleAddToCart = () => {
     if (PRODUCT.sizes.length && !activeSize) { setSizeError(true); return }
     setSizeError(false)
-    addToCart(pick, activeSize || 'One size', activeColor?.name || 'Default')
+    if (!addToCart(pick, activeSize || 'One size', activeColor?.name || 'Default')) return
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)
   }
@@ -406,7 +406,7 @@ function Spotlight({ pick }) {
                 marginBottom: '0.75rem',
               }}
             >
-              Colour — <span style={{ opacity: 0.9 }}>{activeColor.name}{activeColor.name !== PRODUCT.colors[0].name && ' · AI preview'}</span>
+              Colour — <span style={{ opacity: 0.9 }}>{activeColor.name}</span>
             </p>
             <div style={{ display: 'flex', gap: 10 }} role="radiogroup" aria-label="Select colour">
               {PRODUCT.colors.map((c) => (

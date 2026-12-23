@@ -1,3 +1,4 @@
+import { useCatalog } from '../api/Woocommerce'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -9,14 +10,15 @@ import { useCart } from '../context/CartContext'
 export default function Wishlist() {
   const { items = [], removeFromWishlist, wishlistCount = 0 } = useWishlist()
   const cartApi = useCart()
+  const catalog = useCatalog()
 
   const [localItems, setLocalItems] = useState(items)
   const [snackbar, setSnackbar] = useState(null)
   const timeoutRef = useRef(null)
 
   useEffect(() => {
-    setLocalItems(items)
-  }, [items])
+    setLocalItems(items.map(item => catalog.find(p => p.id === item.id) || item))
+  }, [items, catalog])
 
   const showSnackbar = (message, actionLabel, onAction) => {
     setSnackbar({ message, actionLabel, onAction })
@@ -76,6 +78,10 @@ export default function Wishlist() {
 
   const handleMoveAll = () => {
     if (!localItems.length) return
+    if (localItems.some(p => p.type === 'variable')) {
+      toast.info('Select a size and color for each saved piece before adding it.')
+      return
+    }
     if (localItems.some(p => p.stock_status === 'outofstock')) {
       toast.error('Some saved items are out of stock. Add available pieces individually.')
       return
