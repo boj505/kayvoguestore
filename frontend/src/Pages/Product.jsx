@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router-dom'
+import { colorsOf, swatches, sizesOf } from '../utils/variants'
 import { optionsLink, checkoutLink } from '../api/checkout'
 import React, { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -69,9 +71,9 @@ const addRecentlyViewedId = (productId) => {
 
 // ─── Data helpers ─────────────────────────────────────────────────────
 const buildColorOptions = (attributes) => {
-  const colorAttr = attributes?.find((attr) => /color/i.test(attr.name))
+  const colorAttr = attributes?.find((attr) => /colou?r/i.test(attr.name))
   if (!colorAttr || !colorAttr.options?.length) return []
-  return colorAttr.options.map((label, idx) => ({ label, imgIdx: idx, swatch: '#1a1a1a' }))
+  return colorAttr.options.map((label, idx) => ({ label, imgIdx: idx, swatch: swatches[label] || label }))
 }
 const buildSizeOptions = (attributes, categories = [], name = '') => {
   const categoryText = categories?.map((cat) => cat.name).join(' ') || ''
@@ -99,6 +101,7 @@ const buildProductData = (data) => {
   const categoryText = data.categories?.map((cat) => cat.name).join(' ') || ''
   const isWaistCategory = /jogger/i.test(categoryText) || /jogger/i.test(data.name)
   return {
+  source: data,
   synced: data.synced, type: data.type,
   id:            data.id,
   name:          data.name,
@@ -107,10 +110,11 @@ const buildProductData = (data) => {
   price:         Number(data.price) || 0,
   regular_price: Number(data.regular_price) || 0,
   on_sale:       Boolean(data.on_sale),
-  rating:        Number(data.average_rating) || 4.8,
-  reviews:       Number(data.rating_count) || 3,
-  sold:          Number(data.total_sales) || 142,
+  rating:        Number(data.average_rating) || 0,
+  reviews:       Number(data.rating_count) || 0,
+  sold:          Number(data.total_sales) || 0,
   sku:           data.sku || 'KV-001',
+  unavailable: data.stock_status === 'outofstock',
   stockLeft:     data.stock_quantity ?? null,
   description:   data.description || '',
   short_desc:    data.short_description || '',
@@ -118,11 +122,11 @@ const buildProductData = (data) => {
   colors:        buildColorOptions(data.attributes || []),
   sizes:         data.synced ? (data.attributes?.find(a => /size|waist/i.test(a.name))?.options || []) : buildSizeOptions(data.attributes || [], data.categories || [], data.name || ''),
   isWaistCategory,
-  features: ['Premium quality fabric', 'Unisex relaxed fit', 'Ethically sourced', 'Limited stock'],
+  features: data.synced ? [] : ['Premium quality fabric', 'Unisex relaxed fit', 'Ethically sourced', 'Limited stock'],
   accordion: [
     { title: 'Description',       body: data.description ? data.description.replace(/<[^>]+>/g, '') : 'A curated thrift piece selected for quality and style. Each item is inspected, cleaned, and ready to wear.' },
     { title: 'Material & Care',   body: 'Machine wash cold with like colours. Tumble dry low. Iron on low heat if needed. Wash inside out to preserve colour and print longevity.' },
-    { title: 'Fit & Sizing',      body: 'Unisex relaxed fit. If you are between sizes, size up for a more oversized look. Refer to our size guide for exact measurements.' },
+    { title: 'Fit & Sizing',      body: 'Vintage sizing varies between labels. Check measurements against a piece you already own.' },
     { title: 'Shipping & Returns',body: 'Free delivery on orders over ₦55,000. Standard delivery 2–4 working days within Lagos. Other states 3–6 days. Easy returns within 30 days — no questions asked.' },
   ],
 }
@@ -239,6 +243,8 @@ const ImageZoomModal = ({ src, onClose }) => (
 // ─── Main Component ───────────────────────────────────────────────────
 const Product = () => {
   const { id } = useParams()
+  const { search } = useLocation()
+  const touch = useRef(null)
   const [product, setProduct]     = useState(null)
   const [loading, setLoading]     = useState(true)
   const [error, setError]         = useState(null)
@@ -247,7 +253,7 @@ const Product = () => {
   const [activeSize, setActiveSize]   = useState(null)
   const [hoveredSize, setHoveredSize] = useState(null)
   const [quantity, setQuantity]       = useState(1)
-  const [wishlisted, setWishlisted]   = useState(false)
+
   const [adding, setAdding]           = useState(false)
   const [zoomSrc, setZoomSrc]         = useState(null)
   const [mobileImgIdx, setMobileImgIdx] = useState(0)
@@ -259,10 +265,11 @@ const Product = () => {
 
   const cart      = useCart()
   const wishlist  = useWishlist()
+  const wishlisted = wishlist.isWishlisted(product?.id)
   const navigate  = useNavigate()
 const handleViewedAddToCart = (p) =>
   cart?.addToCart?.({ ...p, images: p.images?.map(getImageSrc) })
-  const handleViewedToggleWishlist = (product) => wishlist?.addToWishlist?.(product)
+  const handleViewedToggleWishlist = (product) => wishlist.toggleWishlist(product)
 
   const handleAddToCart = () => {
     if (optionsLink(product)) return window.location.assign(optionsLink(product))
@@ -353,8 +360,9 @@ const handleViewedAddToCart = (p) =>
         const response = await fetchProduct(id)
         setProduct(buildProductData(response))
         setMainImg(0)
-        setActiveColor(0)
-        setActiveSize(null)
+        const options = new URLSearchParams(search)
+        setActiveColor(Math.max(0, colorsOf(response).indexOf(options.get('color'))))
+        setActiveSize(sizesOf(response).includes(options.get('size')) ? options.get('size') : null)
         setMobileImgIdx(0)
         addRecentlyViewedId(response.id)
         loadRecentlyViewedProducts(response.id)
@@ -366,11 +374,11 @@ const handleViewedAddToCart = (p) =>
       }
     }
     loadProduct()
-  }, [id])
+  }, [id, search])
 
   // Fake social proof notification
   useEffect(() => {
-    if (!product) return
+    if (!product || product.synced) return
     const names   = ['Tolu from Lagos', 'Chidi from Abuja', 'Amara from PH', 'Kemi from Ibadan']
     const timeout = setTimeout(() => {
       setNotification(names[Math.floor(Math.random() * names.length)])
@@ -655,7 +663,7 @@ const handleViewedAddToCart = (p) =>
 
                   {/* Actions */}
                   <div className="absolute top-4 right-4 flex flex-col gap-2">
-                    <button onClick={() => setWishlisted(!wishlisted)}
+                    <button aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => wishlist.toggleWishlist(product.source)}
                       className="wishlist-btn w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-md">
                       {wishlisted
                         ? <FavoriteOutlined style={{ fontSize: 17, color: '#c8472b' }} className="pop-in" />
@@ -676,7 +684,15 @@ const handleViewedAddToCart = (p) =>
 
                 {/* Mobile Gallery */}
                 <div className="lg:hidden relative">
-                  <div ref={mobileGallRef} onScroll={onMobileScroll}
+                  <div ref={mobileGallRef}
+                    onTouchStart={e => { touch.current = e.touches[0] }}
+                    onTouchEnd={e => {
+                      if (!touch.current || product.images.length !== 1 || !hasColors) return
+                      const dx = e.changedTouches[0].clientX - touch.current.clientX
+                      const dy = e.changedTouches[0].clientY - touch.current.clientY
+                      const count = product.colors.length
+                      if (Math.abs(dx) > Math.max(40, Math.abs(dy))) handleColorSelect((activeColor + count - Math.sign(dx)) % count, 0)
+                    }} onScroll={onMobileScroll}
                     className="no-scroll flex overflow-x-auto snap-x snap-mandatory rounded-lg" style={{ scrollBehavior: 'smooth' }}>
                     {product.images.map((src, i) => (
                       <div key={i} className="relative flex-none snap-start w-full overflow-hidden bg-[#ede9e3]"
@@ -692,7 +708,7 @@ const handleViewedAddToCart = (p) =>
                         )}
                         {i === 0 && (
                           <div className="absolute top-4 right-4 flex flex-col gap-2">
-                            <button onClick={() => setWishlisted(!wishlisted)}
+                            <button aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => wishlist.toggleWishlist(product.source)}
                               className="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow-md">
                               {wishlisted
                                 ? <FavoriteOutlined style={{ fontSize: 16, color: '#c8472b' }} />
@@ -752,6 +768,7 @@ const handleViewedAddToCart = (p) =>
               </div>
 
               {/* Rating + Sold */}
+              {product.reviews > 0 && (
               <div className="flex items-center gap-3 flex-wrap">
                 <StarRow rating={product.rating} size={14} />
                 <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#D4942A' }} className="font-semibold">
@@ -764,7 +781,7 @@ const handleViewedAddToCart = (p) =>
                 <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#9a9188' }}>
                   {product.sold}+ sold
                 </span>
-              </div>
+              </div>)}
 
               {/* Price */}
               <div className="flex items-baseline gap-3">
@@ -809,11 +826,12 @@ const handleViewedAddToCart = (p) =>
                     </span>
                     <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#5a5048' }}>
                       {product.colors[activeColor]?.label}
+                      {activeColor > 0 && product.images.length === 1 && ' · Preview · Photo shows ' + product.colors[0].label}
                     </span>
                   </div>
                   <div className="flex gap-3 flex-wrap">
                     {product.colors.map((c, i) => (
-                      <button key={c.label} onClick={() => handleColorSelect(i, c.imgIdx)} aria-label={c.label} title={c.label}
+                      <button key={c.label} onClick={() => handleColorSelect(i, c.imgIdx)} aria-pressed={activeColor === i} aria-label={c.label} title={c.label}
                       className="relative w-9 h-9 rounded-full transition-transform duration-200 hover:scale-105"
                       style={{
                         background: c.swatch,
@@ -834,7 +852,7 @@ const handleViewedAddToCart = (p) =>
               )}
 
               {/* Size Selector */}
-              <div data-size-section>
+              {product.sizes.length > 0 && <div data-size-section>
                 <div className="flex items-center justify-between mb-3">
                   <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.14em', fontWeight: 600 }}
                     className="uppercase text-[#0a0a0a]">
@@ -849,7 +867,10 @@ const handleViewedAddToCart = (p) =>
                 </div>
 
                 {/* Size guide tooltip */}
-                {sizeGuideOpen && (
+                {sizeGuideOpen && product.synced && <p className="text-sm text-stone-600 mb-4">
+                  {product.isWaistCategory ? 'Measure the waistband and inseam of a pair that fits well.' : 'Measure a favourite top from armpit to armpit and shoulder to hem.'} Exact measurements for this piece are pending.
+                </p>}
+                {sizeGuideOpen && !product.synced && (
                   <div className="mb-3 bg-white border border-[#e8e3dc] rounded-lg p-4 pop-in">
                     <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.1em', fontWeight: 600 }}
                       className="uppercase text-[#9a9188] mb-3">
@@ -878,7 +899,7 @@ const handleViewedAddToCart = (p) =>
                   {product.sizes.map((s) => {
                     const isActive = activeSize === s
                     return (
-                      <button key={s} onClick={() => setActiveSize(s)}
+                      <button key={s} aria-pressed={activeSize===s} onClick={() => setActiveSize(s)}
                         onMouseEnter={() => setHoveredSize(s)}
                         onMouseLeave={() => setHoveredSize(null)}
                         className={`size-pill font-semibold rounded-md transition-all duration-200 ${isActive ? 'active' : ''}`}
@@ -898,7 +919,7 @@ const handleViewedAddToCart = (p) =>
                 </div>
 
                 {/* Size hint */}
-                {hoveredSize && (
+                {!product.synced && hoveredSize && (
                   <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#7a7068' }} className="mt-2 pop-in">
                     {product.isWaistCategory
                       ? (() => {
@@ -918,11 +939,14 @@ const handleViewedAddToCart = (p) =>
                     ↑ Select your size to continue
                   </p>
                 )}
-              </div>
+              </div>}
 
               {/* Stock + Urgency */}
               {product.stockLeft != null && <StockBar left={product.stockLeft} />}
 
+              {product.unavailable ? (
+                <p className="border-y border-stone-200 py-4 text-sm uppercase tracking-widest">Out of stock</p>
+              ) : <>
               {/* Quantity */}
               <div className="flex items-center gap-4">
                 <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.14em', fontWeight: 600 }}
@@ -961,6 +985,7 @@ const handleViewedAddToCart = (p) =>
                 </button>
               </div>
 
+              </>}
               {/* Payment methods */}
               <div className="flex items-center justify-center gap-2 flex-wrap py-1">
                 <LockOutlined style={{ fontSize: 12, color: '#b8b0a8' }} />
@@ -1006,6 +1031,7 @@ const handleViewedAddToCart = (p) =>
           </div>
 
           {/* ══ REVIEWS ══════════════════════════════════════════ */}
+          {!product.synced && (
           <div className="mt-24 md:mt-32 fade-up-2">
             <div className="h-px bg-[#e8e3dc] mb-12" />
 
@@ -1092,7 +1118,7 @@ const handleViewedAddToCart = (p) =>
                 ))}
               </div>
             </div>
-          </div>
+          </div>)}
 
           {/* ══ RECENTLY VIEWED ════════════════════════════════ */}
           {recentlyViewedProducts.length > 0 && (
@@ -1122,7 +1148,7 @@ const handleViewedAddToCart = (p) =>
                     product={item}
                     index={index}
                     onAddToCart={handleViewedAddToCart}
-                    onToggleWishlist={handleViewedToggleWishlist}
+                    onToggleWishlist={handleViewedToggleWishlist} isWishlisted={wishlist.isWishlisted(item.id)}
                   />
                 ))}
               </div>
@@ -1135,7 +1161,7 @@ const handleViewedAddToCart = (p) =>
                       product={item}
                       index={index}
                       onAddToCart={handleViewedAddToCart}
-                      onToggleWishlist={handleViewedToggleWishlist}
+                      onToggleWishlist={handleViewedToggleWishlist} isWishlisted={wishlist.isWishlisted(item.id)}
                     />
                   </div>
                 ))}
@@ -1156,9 +1182,10 @@ const handleViewedAddToCart = (p) =>
                 className="uppercase truncate mt-0.5">
                 {activeSize
                   ? `Size ${activeSize}${hasColors ? ` · ${product.colors[activeColor]?.label}` : ''}`
-                  : 'Select a size above'}
+                  : product.synced ? product.category : 'Select a size above'}
               </span>
             </div>
+            {product.unavailable ? <span className="py-3 text-sm uppercase">Out of stock</span> : <>
             <button onClick={handleAddToCart}
               className={`flex-1 h-12 font-semibold uppercase tracking-widest text-white rounded-lg transition-all duration-300 ${adding ? 'btn-shimmer' : 'bg-[#0a0a0a] hover:bg-[#1a1a1a]'}`}
               style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.18em' }}>
@@ -1168,6 +1195,7 @@ const handleViewedAddToCart = (p) =>
               style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.14em' }}>
               Buy
             </button>
+            </>}
           </div>
         </div>
 

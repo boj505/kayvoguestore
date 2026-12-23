@@ -52,6 +52,7 @@ export const CartProvider = ({ children }) => {
   }, [cart])
 
   const addToCart = (product, size, color, qty = 1) => {
+    if (product.stock_status === 'outofstock') return
     setCart((prev) => {
       const key = `${product.id}-${size}-${color}`
       const exists = prev.find((i) => i.key === key)

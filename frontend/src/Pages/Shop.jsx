@@ -1,3 +1,4 @@
+import { colorsOf, sizesOf } from '../utils/variants'
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -39,6 +40,8 @@ export default function Shop() {
   const [quickViewProduct, setQuickViewProduct] = useState(null)
   const [searchOpen, setSearchOpen]       = useState(false)
 
+  const [color, setColor] = useState('')
+  const [size, setSize] = useState('')
   const [searchTerm, setSearchTerm]       = useState('')
   const [category, setCategory]           = useState(null)
   const [minPrice, setMinPrice]           = useState('')
@@ -53,6 +56,8 @@ export default function Shop() {
   // ── sync URL params ──────────────────────────────────────────────────────────
   useEffect(() => {
     const p = new URLSearchParams(location.search)
+    setColor('')
+    setSize('')
     setSearchTerm(p.get('search')    || '')
     setCategory(p.get('category')   || null)
     setMinPrice(p.get('min_price')  || '')
@@ -68,7 +73,7 @@ export default function Shop() {
     if (minPrice)   q.min_price  = minPrice
     if (maxPrice)   q.max_price  = maxPrice
     if (sort === 'popularity') q.orderby = 'popularity'
-    if (sort === 'price_asc')  { q.orderby = 'price' }
+    if (sort === 'price_asc')  { q.orderby = 'price'; q.order = 'asc' }
     if (sort === 'price_desc') { q.orderby = 'price'; q.order = 'desc' }
     if (sort === 'newest')       q.orderby = 'date'
     // Note: random is handled on frontend by shuffling
@@ -177,6 +182,9 @@ export default function Shop() {
     }
   }, [wishlist])
 
+  const colors = [...new Set(products.flatMap(colorsOf))].sort()
+  const sizes = [...new Set(products.flatMap(sizesOf))]
+  const filtered = products.filter(item => (!color || colorsOf(item).includes(color)) && (!size || sizesOf(item).includes(size)))
   const activeFiltersCount = [category, minPrice, maxPrice].filter(Boolean).length
 
   return (
@@ -190,7 +198,7 @@ export default function Shop() {
               <p
                 className="text-[9px] uppercase tracking-[0.5em] text-[#9a9590] mb-5"
               >
-                SS / 2024
+                KayVogue / Thrift
               </p>
               <h1
                 className="text-[clamp(3rem,9vw,8rem)] font-light leading-[0.9] tracking-[-0.02em] text-[#111]"
@@ -209,14 +217,14 @@ export default function Shop() {
       </section>
 
       {/* ── Sticky Utility Bar ──────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-40 bg-[#fafaf8]/90 backdrop-blur-lg border-b border-[#e8e5e0]">
+      <div className="sticky top-[100px] z-30 bg-[#fafaf8]/90 backdrop-blur-lg border-b border-[#e8e5e0]">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-16">
 
           {/* Main bar */}
           <div className="flex items-center justify-between h-14">
             {/* Left: Item count */}
             <span className="text-[10px] uppercase tracking-[0.3em] text-[#aaa]">
-              {loading ? '—' : `${products.length} pieces`}
+              {loading ? '—' : `${filtered.length} pieces`}
             </span>
 
             {/* Right: Controls */}
@@ -297,7 +305,18 @@ export default function Shop() {
 
         {/* Active filters */}
         <div className="mb-10">
-          {/* Active filter pills */}
+          {products.some(p => p.preview) && <p className="mb-4 text-sm text-stone-600">Showing saved previews while the store reconnects.</p>}
+          <div className="flex gap-4 flex-wrap items-center mb-4">
+            <select aria-label="Filter by color" className="border-b py-2 text-sm bg-transparent" value={color} onChange={e => setColor(e.target.value)}>
+              <option value="">All colors</option>
+              {colors.map(c => <option key={c}>{c}</option>)}
+            </select>
+            <select aria-label="Filter by size" className="border-b py-2 text-sm bg-transparent" value={size} onChange={e => setSize(e.target.value)}>
+              <option value="">All sizes</option>
+              {sizes.map(s => <option key={s}>{s}</option>)}
+            </select>
+            {(color || size) && <button className="text-sm underline" onClick={() => {setColor(''); setSize('')}}>Clear options</button>}
+          </div>
           {minPrice && (
             <ActivePill label={`From ₦${Number(minPrice).toLocaleString()}`} onRemove={() => setMinPrice('')} />
           )}
@@ -307,11 +326,11 @@ export default function Shop() {
         </div>
 
         {/* ── Product Grid ──────────────────────────────────────────────────── */}
-        {products.length === 0 && !loading ? (
+        {filtered.length === 0 && !loading ? (
           <EmptyState />
         ) : (
           <section className="grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-x-6 lg:gap-x-8 sm:gap-y-16">
-            {products.map((product, i) => (
+            {filtered.map((product, i) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -328,11 +347,11 @@ export default function Shop() {
         {/* ── Footer / Loader ───────────────────────────────────────────────── */}
         <div className="mt-24 flex flex-col items-center gap-4 py-10">
           {loading && <LoadingDots />}
-          {!loading && !hasMore && products.length > 0 && (
+          {!loading && !hasMore && filtered.length > 0 && (
             <div className="flex flex-col items-center gap-2">
               <div className="h-px w-16 bg-[#ddd]" />
               <span className="text-[9px] uppercase tracking-[0.4em] text-[#bbb]">
-                {products.length} items shown
+                {filtered.length} items shown
               </span>
             </div>
           )}

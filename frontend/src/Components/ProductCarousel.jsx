@@ -1,3 +1,5 @@
+import Swatches from './Swatches'
+import { colorsOf, productPath } from '../utils/variants'
 import { optionsLink } from '../api/checkout'
 import Lookbook from './Lookbook'
 import React, { useRef, useEffect, useState, useCallback } from 'react'
@@ -198,13 +200,16 @@ const SkeletonCard = () => (
 ───────────────────────────────────────────── */
 const ProductCard = ({ product }) => {
   const { addToCart }         = useCart()
-  const { toggleWishlist, isInWishlist } = useWishlist()
+  const { toggleWishlist, isWishlisted } = useWishlist()
 
   const [bagAdded,   setBagAdded]   = useState(false)
+  const [selected, setSelected] = useState(0)
+  const colors = colorsOf(product)
+  const path = productPath(product, colors[selected])
   const [touched,    setTouched]    = useState(false)   // mobile tap reveal
   const [imgError,   setImgError]   = useState(false)
 
-  const inWishlist = isInWishlist?.(product.id) ?? false
+  const inWishlist = isWishlisted?.(product.id) ?? false
   const imgSrc     = imgError ? null : getProductImg(product)
 
   const handleBag = (e) => {
@@ -239,7 +244,7 @@ const ProductCard = ({ product }) => {
     >
       {/* Image container */}
       <div className="relative overflow-hidden bg-[#ede9e3] aspect-[3/4] mb-3">
-        <Link to={`/product/${product.id}`} onClick={e => e.stopPropagation()}>
+        <Link to={path} onClick={e => e.stopPropagation()}>
           {imgSrc ? (
             <img
               src={imgSrc}
@@ -257,6 +262,7 @@ const ProductCard = ({ product }) => {
           )}
         </Link>
 
+        {product.stock_status === 'outofstock' && <span className="absolute left-3 bottom-3 bg-white/95 px-3 py-1 text-xs uppercase tracking-wider">Out of stock</span>}
         {/* Sale badge */}
         {product.on_sale && (
           <div className="absolute top-3 left-3 bg-[#111] px-2.5 py-1">
@@ -275,19 +281,19 @@ const ProductCard = ({ product }) => {
             <IconHeart filled={inWishlist} />
           </button>
 
-          {/* Add to bag */}
+          {product.stock_status !== 'outofstock' && (
           <button
             onClick={handleBag}
             aria-label="Add to bag"
             className={`icon-btn ${bagAdded ? 'added-bag' : ''}`}
           >
             <IconBag />
-          </button>
+          </button>)}
         </div>
       </div>
 
       {/* Info */}
-      <Link to={`/product/${product.id}`} onClick={e => e.stopPropagation()}>
+      <Link to={path} onClick={e => e.stopPropagation()}>
         <p
           className="text-[13px] text-[#111] leading-snug truncate mb-1 hover:opacity-55 transition-opacity"
           style={clash}
@@ -305,6 +311,7 @@ const ProductCard = ({ product }) => {
           )}
         </div>
       </Link>
+      <Swatches product={product} selected={selected} onChange={setSelected}/>
     </div>
   )
 }

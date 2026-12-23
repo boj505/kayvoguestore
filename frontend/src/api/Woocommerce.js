@@ -38,6 +38,17 @@ const buildKey = (prefix, params = {}) => {
   return `${prefix}:${q || 'all'}`
 }
 
+// Use only published, out-of-stock previews during transient outages. Never cache them.
+async function catalogRequest(url) {
+  try {
+    const response = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(12000) })
+    if (response.status >= 500) return null
+    return response
+  } catch {
+    return null
+  }
+}
+
 // Fetch products — pass params like { per_page: 8, category: 12 }
 export const fetchProducts = async (params = {}, { force = false } = {}) => {
   params = { ...params, status: 'publish' }
@@ -50,7 +61,8 @@ export const fetchProducts = async (params = {}, { force = false } = {}) => {
   const query = new URLSearchParams(params).toString()
   const url   = `${BASE_URL}/products${query ? `?${query}` : ''}`
 
-  const response = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(12000) })
+  const response = await catalogRequest(url)
+  if (!response) return (await import('./preview')).previewList(params)
   if (!response.ok) throw new Error(`Error: ${response.status}`)
   const data = await response.json()
   if (!Array.isArray(data)) throw new Error('Invalid catalog response')
@@ -65,7 +77,8 @@ export const fetchProduct = async (id, { force = false } = {}) => {
     const cached = getCache(cacheKey)
     if (cached) return cached
   }
-  const response = await fetch(`${BASE_URL}/products/${id}`, { headers: getHeaders() })
+  const response = await catalogRequest(`${BASE_URL}/products/${id}`)
+  if (!response) return (await import('./preview')).previewProduct(id)
   if (!response.ok) throw new Error(`Error: ${response.status}`)
   const data = await response.json()
   if (response.headers.get('X-Catalog-Source') !== 'wordpress-sync') setCache(cacheKey, data)
@@ -83,7 +96,8 @@ export const fetchCategories = async (params = {}, { force = false } = {}) => {
   const query = new URLSearchParams(params).toString()
   const url   = `${BASE_URL}/products/categories${query ? `?${query}` : ''}`
 
-  const response = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(12000) })
+  const response = await catalogRequest(url)
+  if (!response) return (await import('./preview')).previewList(params, true)
   if (!response.ok) throw new Error(`Error: ${response.status}`)
   const data = await response.json()
   if (!Array.isArray(data)) throw new Error('Invalid category response')

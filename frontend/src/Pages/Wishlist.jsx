@@ -76,6 +76,10 @@ export default function Wishlist() {
 
   const handleMoveAll = () => {
     if (!localItems.length) return
+    if (localItems.some(p => p.stock_status === 'outofstock')) {
+      toast.error('Some saved items are out of stock. Add available pieces individually.')
+      return
+    }
 
     try {
       const extractUrl = (img) => {

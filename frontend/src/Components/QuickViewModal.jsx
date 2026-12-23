@@ -1,51 +1,41 @@
-import React from 'react';
-import { X } from '@mui/icons-material';
-import { Link } from 'react-router-dom';
+import { useRef, useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { Close } from '@mui/icons-material'
+import Swatches from './Swatches'
+import { colorsOf, sizesOf, productPath, swatches } from '../utils/variants'
 
-const fmt = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`;
-
-const getProductImage = (product) => {
-  const raw = product.images?.[0]?.src || product.image
-  if (!raw) return 'https://via.placeholder.com/600x750?text=Product'
-  return raw.startsWith('http')
-    ? `/api/proxy-image?src=${encodeURIComponent(raw)}`
-    : raw
-}
-
-export default function QuickViewModal({ product, onClose, onAddToCart }) {
-  if (!product) return null;
-  const image = getProductImage(product)
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-4xl bg-white rounded-2xl overflow-hidden shadow-lg">
-        <div className="flex flex-col md:flex-row">
-          <div className="md:w-1/2 bg-[#f3efe8]">
-            <img src={image} alt={product.name} className="w-full h-full object-cover" />
-          </div>
-
-          <div className="md:w-1/2 p-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs uppercase text-black/50 font-clash">{product.categories?.[0]?.name || 'Brand'}</p>
-                <h2 className="mt-2 text-2xl font-cormorant font-semibold">{product.name}</h2>
-              </div>
-              <button onClick={onClose} aria-label="Close" className="p-2"><X /></button>
-            </div>
-
-            <div className="mt-4">
-              <div className="text-xl font-clash font-semibold">{fmt(product.price)}</div>
-              <p className="mt-3 text-sm text-black/60">{product.short_description || product.description || ''}</p>
-            </div>
-
-            <div className="mt-6 flex gap-3">
-              <button onClick={() => onAddToCart?.(product)} className="flex-1 rounded-full bg-black text-white py-3 font-clash">Add to cart</button>
-              <Link to={`/product/${product.id}`} className="flex-1 rounded-full border py-3 text-center">View product</Link>
-            </div>
-          </div>
-        </div>
+export default function QuickViewModal({ product, onClose }) {
+  const dialog = useRef(null)
+  const [color, setColor] = useState(product.previewIndex || 0)
+  const [size, setSize] = useState('')
+  const colors = colorsOf(product)
+  const image = product.images?.[0]?.src || product.image || '/logo.png'
+  useEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [])
+  return <dialog ref={dialog} onCancel={onClose} onClick={e => { if (e.target === dialog.current) onClose() }}
+    aria-label="Quick view" className="m-auto w-[min(92vw,820px)] max-h-[90svh] backdrop:bg-black/60 text-stone-900 bg-white">
+    <div className="grid md:grid-cols-2">
+      <button onClick={onClose} aria-label="Close quick view" className="absolute top-3 right-3 z-10 rounded-full p-2 bg-white cursor-pointer"><Close/></button>
+      <img src={image.startsWith('http') ? '/api/proxy-image?src=' + encodeURIComponent(image) : image}
+        alt={product.name} className="h-[32svh] md:h-full w-full object-contain bg-stone-100" />
+      <div className="p-6 md:p-10 my-auto">
+        <p className="text-xs tracking-widest uppercase">{product.categories?.[0]?.name}</p>
+        <h2 className="text-3xl mt-3 tracking-tight">{product.name}</h2>
+        <p className="mt-2">₦{Number(product.price).toLocaleString('en-NG')}</p>
+        <p className="text-sm leading-relaxed text-stone-600 my-5">{product.description?.replace(/<[^>]+>/g,'')}</p>
+        <Swatches product={product} selected={color} onChange={setColor}/>
+        {color > 0 && <p className="text-xs mt-2 pl-2 border-l-8" style={{borderColor:swatches[colors[color]]}}>Photo shows {colors[0]}.</p>}
+        <div className="flex gap-2 my-4">{sizesOf(product).map(s => <button key={s} aria-pressed={size===s} onClick={()=>setSize(s)}
+          className="border border-stone-300 size-10 text-sm aria-pressed:bg-black aria-pressed:text-white cursor-pointer">{s}</button>)}</div>
+        {product.stock_status === 'outofstock' && <p className="text-sm text-[#792632] mb-3">Out of stock</p>}
+        <Link to={productPath(product, colors[color]) + (size ? (colors.length ? '&' : '?') + 'size=' + encodeURIComponent(size) : '')}
+          onClick={onClose} className="block text-center bg-black text-white py-4 text-xs uppercase tracking-widest">View product →</Link>
       </div>
     </div>
-  );
+  </dialog>
 }

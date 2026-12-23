@@ -7,6 +7,10 @@
     {
       "source": "/api/catalog-images/:id",
       "destination": "https://kayvogue-api.onrender.com/api/catalog-images/:id"
+    },
+    {
+      "source": "/:path((?!api/|assets/).*)",
+      "destination": "/index.html"
     }
   ]
 }

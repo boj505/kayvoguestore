@@ -1,8 +1,8 @@
+import { swatches, productPath } from '../utils/variants'
 import photohd14 from '../assets/hd14.jpg'
-import photohd10 from '../assets/hd10.jpg'
-import photocp1 from '../assets/cp1.jpg'
-import photosw18 from '../assets/sw18.jpg'
-import { useState, useRef } from 'react'
+import { fetchProducts } from '../api/Woocommerce'
+import { useWishlist } from '../context/useWishlist'
+import { useState, useRef, useEffect } from 'react'
 // eslint-disable-next-line no-unused-vars
 import { motion, useInView } from 'framer-motion'
 import { Link } from 'react-router-dom'
@@ -13,39 +13,6 @@ import {
   StarOutlined,
 } from '@mui/icons-material'
 import { useCart } from '../context/CartContext'
-
-// ─────────────────────────────────────────────────────────────────────
-// MOCK DATA — replace with real product from WooCommerce API
-// ─────────────────────────────────────────────────────────────────────
-const PRODUCT = {
-  id: 14,
-  slug: 'oversized-signature-hoodie',
-  name: 'Signature Oversized Hoodie',
-  category: 'Hoodies',
-  tagline: 'The piece everyone reaches for.',
-  description:
-    'Heavyweight 400gsm fleece with a dropped shoulder and a lived-in drape that only gets better with time. Designed for wear, not display.',
-  price: 18500,
-  regular_price: 24000,
-  on_sale: true,
-  rating: 4.8,
-  review_count: 134,
-  stock_status: 'instock',
-  details: ['400gsm fleece', 'Dropped shoulder', 'Unisex fit', 'Pre-shrunk'],
-  sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-  colors: [
-    { name: 'Bone',  hex: '#e8e0d4' },
-    { name: 'Slate', hex: '#7a8591' },
-    { name: 'Onyx',  hex: '#1a1a1a' },
-    { name: 'Mocha', hex: '#8b6f5e' },
-  ],
-  images: {
-    primary:   photohd14,
-    secondary: photohd10,
-    detail1:   photocp1,
-    detail2:   photosw18,
-  },
-}
 
 const fmt = (n) => `₦${Number(n).toLocaleString('en-NG')}`
 
@@ -83,22 +50,51 @@ const Stars = ({ rating }) => (
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────
 export default function ProductHighlight() {
+  const [pick, setPick] = useState(null)
+  useEffect(() => {
+    let active = true
+    fetchProducts({ per_page: 20, orderby: 'date', order: 'desc' }).then(rows => {
+      if (!active) return
+      const choices = rows.filter(p => p.images?.[0]?.src)
+      setPick(choices.find(p => p.featured && p.stock_status === 'instock') ||
+        choices.find(p => p.stock_status === 'instock') ||
+        choices.find(p => p.slug === 'washed-charcoal-hoodie') || choices[0])
+    }).catch(() => { if (active) setPick(null) })
+    return () => { active = false }
+  }, [])
+  if (!pick) return <section aria-label="Staff pick" className="py-12 text-center">
+    <Link to="/shop" className="inline-block"><img className="max-h-96 mx-auto mb-4" src={photohd14} alt="Hoodie lookbook" />Explore the collection →</Link>
+  </section>
+  return <Spotlight key={pick.id} pick={pick} />
+}
+
+function Spotlight({ pick }) {
+  const photos = pick.images.map(({src}) => src.startsWith('http') ? '/api/proxy-image?src=' + encodeURIComponent(src) : src)
+  const PRODUCT = {
+    ...pick, category: pick.categories?.[0]?.name, details: pick.categories?.map(c => c.name) || [],
+    rating: Number(pick.average_rating), review_count: pick.rating_count,
+    tagline: pick.short_description || 'The KayVogue edit',
+    sizes: pick.attributes?.find(a => /size/i.test(a.name))?.options || [],
+    colors: (pick.attributes?.find(a => /colou?r/i.test(a.name))?.options || []).map(name => ({ name, hex: swatches[name] || name })),
+    images: { primary: photos[0], secondary: photos[1] || photos[0], detail1: photos[1], detail2: photos[2] },
+  }
+  const {toggleWishlist, isWishlisted} = useWishlist()
+  const wished = isWishlisted(pick.id)
   const ref    = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-80px' })
 
   const { addToCart } = useCart()
 
-  const [activeColor, setActiveColor] = useState(PRODUCT.colors[2])
+  const [activeColor, setActiveColor] = useState(PRODUCT.colors[0])
   const [activeSize,  setActiveSize]  = useState('')
-  const [wished,      setWished]      = useState(false)
   const [imageHover,  setImageHover]  = useState(false)
   const [added,       setAdded]       = useState(false)
   const [sizeError,   setSizeError]   = useState(false)
 
   const handleAddToCart = () => {
-    if (!activeSize) { setSizeError(true); return }
+    if (PRODUCT.sizes.length && !activeSize) { setSizeError(true); return }
     setSizeError(false)
-    addToCart({ ...PRODUCT, selectedSize: activeSize, selectedColor: activeColor.name })
+    addToCart(pick, activeSize || 'One size', activeColor?.name || 'Default')
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)
   }
@@ -195,7 +191,7 @@ export default function ProductHighlight() {
 
             {/* Wishlist */}
             <button
-              onClick={() => setWished(w => !w)}
+              onClick={() => toggleWishlist(pick)}
               aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
               style={{
                 position: 'absolute', top: '1.1rem', right: '1.1rem', zIndex: 2,
@@ -212,7 +208,7 @@ export default function ProductHighlight() {
             </button>
 
             {/* Images */}
-            <Link to={`/product/${PRODUCT.id}`} aria-label={`View ${PRODUCT.name}`}>
+            <Link to={productPath(pick,activeColor?.name) + (activeSize ? (activeColor ? '&' : '?') + 'size=' + encodeURIComponent(activeSize) : '')} aria-label={`View ${PRODUCT.name}`}>
               <div style={{ position: 'relative', aspectRatio: '4/5', overflow: 'hidden' }}>
                 <img
                   src={PRODUCT.images.primary}
@@ -253,7 +249,7 @@ export default function ProductHighlight() {
             animate={inView ? 'visible' : 'hidden'}
             style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}
           >
-            {[PRODUCT.images.detail1, PRODUCT.images.detail2].map((src, i) => (
+            {[PRODUCT.images.detail1, PRODUCT.images.detail2].filter(Boolean).map((src, i) => (
               <div
                 key={i}
                 style={{
@@ -298,7 +294,7 @@ export default function ProductHighlight() {
             >
               {PRODUCT.category}
             </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+            {PRODUCT.review_count > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
               <Stars rating={PRODUCT.rating} />
               <span
                 style={{
@@ -309,7 +305,7 @@ export default function ProductHighlight() {
               >
                 {PRODUCT.rating} ({PRODUCT.review_count})
               </span>
-            </div>
+            </div>}
           </motion.div>
 
           {/* Product name — SEO h1 */}
@@ -392,7 +388,7 @@ export default function ProductHighlight() {
             style={{ height: 1, background: 'rgba(10,10,10,0.08)', marginBottom: '1.6rem' }}
           />
 
-          {/* Color selector */}
+          {PRODUCT.colors.length > 0 && (
           <motion.div
             variants={fadeUp(0.35)}
             initial="hidden"
@@ -407,7 +403,7 @@ export default function ProductHighlight() {
                 marginBottom: '0.75rem',
               }}
             >
-              Colour — <span style={{ opacity: 0.9 }}>{activeColor.name}</span>
+              Colour — <span style={{ opacity: 0.9 }}>{activeColor.name}{activeColor.name !== PRODUCT.colors[0].name && ' · Preview'}</span>
             </p>
             <div style={{ display: 'flex', gap: 10 }} role="radiogroup" aria-label="Select colour">
               {PRODUCT.colors.map((c) => (
@@ -438,7 +434,8 @@ export default function ProductHighlight() {
             </div>
           </motion.div>
 
-          {/* Size selector */}
+          )}
+          {PRODUCT.sizes.length > 0 && (
           <motion.div
             variants={fadeUp(0.4)}
             initial="hidden"
@@ -460,17 +457,7 @@ export default function ProductHighlight() {
               >
                 Size {activeSize && `— ${activeSize}`}
               </p>
-              <button
-                style={{
-                  fontFamily: '"clash_display", sans-serif',
-                  fontSize: 9, letterSpacing: '0.14em',
-                  textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.3,
-                  background: 'none', border: 'none', cursor: 'pointer',
-                  textDecoration: 'underline', textUnderlineOffset: 3, padding: 0,
-                }}
-              >
-                Size guide
-              </button>
+              <Link className="underline text-xs" to={productPath(pick,activeColor?.name)}>Fit &amp; sizing</Link>
             </div>
             <div
               style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
@@ -518,6 +505,7 @@ export default function ProductHighlight() {
             )}
           </motion.div>
 
+          )}
           {/* CTA */}
           <motion.div
             variants={fadeUp(0.45)}
@@ -528,7 +516,7 @@ export default function ProductHighlight() {
             <button
               onClick={handleAddToCart}
               disabled={PRODUCT.stock_status !== 'instock'}
-              aria-label={`Add ${PRODUCT.name} to cart`}
+              aria-label={PRODUCT.stock_status === 'outofstock' ? 'Out of stock' : 'Add ' + PRODUCT.name + ' to cart'}
               style={{
                 height: 54,
                 background: added ? '#2a7a4b' : '#0a0a0a',
@@ -544,15 +532,15 @@ export default function ProductHighlight() {
                   textTransform: 'uppercase', color: '#fff',
                 }}
               >
-                {added ? '✓ Added to Bag' : 'Add to Bag'}
+                {PRODUCT.stock_status === 'outofstock' ? 'Out of stock' : added ? '✓ Added to Bag' : 'Add to Bag'}
               </span>
-              {!added && (
+              {!added && PRODUCT.stock_status !== 'outofstock' && (
                 <ArrowForwardOutlined style={{ fontSize: 14, color: '#fff', opacity: 0.7 }} />
               )}
             </button>
 
             <Link
-              to={`/product/${PRODUCT.id}`}
+              to={productPath(pick,activeColor?.name) + (activeSize ? (activeColor ? '&' : '?') + 'size=' + encodeURIComponent(activeSize) : '')}
               style={{
                 height: 48,
                 border: '1px solid rgba(10,10,10,0.15)',

@@ -1,3 +1,6 @@
+import Swatches from './Swatches'
+import { colorsOf, productPath } from '../utils/variants'
+import { VisibilityOutlined } from '@mui/icons-material'
 import { optionsLink } from '../api/checkout'
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -20,10 +23,15 @@ const getProductImage = (product) => {
 export default function ProductCard({
   product,
   index = 0,
+  onQuickView,
   onAddToCart,
   onToggleWishlist,
   isWishlisted = false,
 }) {
+  const [selected, setSelected] = useState(0)
+  const colors = colorsOf(product)
+  const path = productPath(product, colors[selected])
+  const touch = React.useRef(null)
   const navigate = useNavigate()
   const [src, setSrc]           = useState(getProductImage(product))
   const [wished, setWished]     = useState(isWishlisted)
@@ -36,7 +44,7 @@ export default function ProductCard({
 
   const handleCardClick = (event) => {
     if (event.target.closest('button, a')) return
-    if (product?.id) navigate(`/product/${product.id}`)
+    if (product?.id) navigate(path)
   }
 
   const brand        = product?.categories?.[0]?.name || product?.brand || 'Kayvogue'
@@ -77,14 +85,22 @@ export default function ProductCard({
       `}</style>
 
       {/* ── Image Container ─────────────────────────────────────────────────── */}
-      <div className="relative w-full overflow-hidden bg-[#f0ede8]" style={{ aspectRatio: '3/4' }}>
+      <div className="relative w-full overflow-hidden bg-[#f0ede8]" onTouchStart={e => { touch.current = e.touches[0] }}
+        onTouchEnd={e => {
+          if (!touch.current || colors.length < 2) return
+          const dx = e.changedTouches[0].clientX - touch.current.clientX
+          const dy = e.changedTouches[0].clientY - touch.current.clientY
+          if (Math.abs(dx) > Math.max(40, Math.abs(dy))) {
+            setSelected(i => (i + colors.length - Math.sign(dx)) % colors.length)
+          }
+        }} style={{ touchAction: colors.length ? 'pan-y pinch-zoom' : 'auto', aspectRatio: '3/4' }}>
 
         {/* Shimmer skeleton while loading */}
         {!imgLoaded && (
           <div className="absolute inset-0 bg-gradient-to-r from-[#f0ede8] via-[#e8e4de] to-[#f0ede8] animate-pulse" />
         )}
 
-        <Link to={`/product/${product.id}`} tabIndex={-1}>
+        <Link to={path} tabIndex={-1}>
           <img
             src={src}
             alt={product.name}
@@ -118,6 +134,14 @@ export default function ProductCard({
             : <FavoriteBorderOutlined style={{ fontSize: 17, color: '#111' }} />}
         </button>
 
+        {onQuickView && <button aria-label={'Quick view ' + product.name}
+          onClick={() => onQuickView({...product, previewIndex: selected})}
+          className="absolute top-10 right-2 rounded-full bg-white/90 size-8 hover:bg-white cursor-pointer">
+          <VisibilityOutlined style={{fontSize:17}}/>
+        </button>}
+        {product.stock_status === 'outofstock' ? (
+          <span className="absolute bottom-3 left-3 bg-white/95 px-3 py-1 text-xs uppercase tracking-wider">Out of stock</span>
+        ) : <>
         {/* ── Add to Cart — slides up on hover ────────────────────────────── */}
         <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
           <button
@@ -151,6 +175,7 @@ export default function ProductCard({
         >
           <AddOutlined style={{ fontSize: 16 }} />
         </button>
+        </>}
       </div>
 
       {/* ── Product Info ─────────────────────────────────────────────────────── */}
@@ -165,7 +190,7 @@ export default function ProductCard({
         </p>
 
         {/* Name */}
-        <Link to={`/product/${product.id}`} className="group/link">
+        <Link to={path} className="group/link">
           <h3
             className="text-[15px] font-light leading-snug text-[#111] line-clamp-2 group-hover/link:text-[#555] transition-colors"
             style={{ fontFamily: 'Cormorant Garamond, serif' }}
@@ -191,6 +216,7 @@ export default function ProductCard({
             </span>
           )}
         </div>
+        <Swatches product={product} selected={selected} onChange={setSelected}/>
       </div>
     </article>
   )
