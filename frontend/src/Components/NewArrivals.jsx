@@ -1,3 +1,4 @@
+import { useCatalog } from '../api/Woocommerce'
 import Lookbook from './Lookbook'
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,6 +9,7 @@ import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/useWishlist'
 
 export default function NewArrivals() {
+  const catalog = useCatalog()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -37,7 +39,7 @@ export default function NewArrivals() {
     }
     load()
     return () => { active = false }
-  }, [retry])
+  }, [catalog, retry])
 
   const visibleProducts = products.slice(0, visibleCount)
   const hasMore = products.length > visibleCount
@@ -56,7 +58,7 @@ export default function NewArrivals() {
         <div className="mb-8 md:mb-12 flex flex-col md:flex-row md:items-center md:justify-between">
           <div className="flex-1">
             <p
-              className="text-[9px] md:text-[10px] uppercase tracking-[0.35em] text-[#999] mb-3"
+              className="text-label md:text-label uppercase tracking-[0.12em] text-[#605a55] mb-3"
               style={{ fontFamily: 'Clash Display, sans-serif' }}
             >
               Latest drops
@@ -74,7 +76,7 @@ export default function NewArrivals() {
           </div>
           <Link
             to="/shop?sort=newest"
-            className="mt-4 md:mt-0 inline-flex items-center text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#111] hover:text-[#555] transition-colors"
+            className="mt-4 md:mt-0 inline-flex items-center text-label md:text-label uppercase tracking-[0.12em] text-[#111] hover:text-[#555] transition-colors"
             style={{ fontFamily: 'Clash Display, sans-serif' }}
           >
             View all
@@ -134,7 +136,7 @@ export default function NewArrivals() {
               <div className="flex justify-center mt-8 md:mt-12">
                 <button
                   onClick={handleViewAll}
-                  className="px-8 md:px-10 py-3 md:py-4 border border-[#111] text-[10px] md:text-[11px] uppercase tracking-[0.25em] text-[#111] hover:bg-[#111] hover:text-white transition-all duration-300"
+                  className="px-8 md:px-10 py-3 md:py-4 border border-[#111] text-label md:text-label uppercase tracking-[0.12em] text-[#111] hover:bg-[#111] hover:text-white transition-all duration-300"
                   style={{ fontFamily: 'Clash Display, sans-serif' }}
                 >
                   Load more

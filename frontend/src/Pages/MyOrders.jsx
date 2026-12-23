@@ -93,7 +93,7 @@ const StatusBadge = ({ status }) => {
   const cfg = getStatus(status)
   return (
     <span
-      className="inline-flex items-center gap-1.5 px-3 py-1 text-[10px] uppercase tracking-[0.3em] font-medium"
+      className="inline-flex items-center gap-1.5 px-3 py-1 text-label uppercase tracking-[0.12em] font-medium"
       style={{ background: cfg.bg, color: cfg.text }}
     >
       <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: cfg.dot }} />
@@ -184,14 +184,14 @@ const OrderCard = ({ order, products, index }) => {
                 className="w-12 h-12 sm:w-14 sm:h-14 border-2 border-white bg-[#111] flex items-center justify-center flex-shrink-0"
                 style={{ zIndex: 0 }}
               >
-                <span className="text-white text-[10px] font-medium">+{items.length - 3}</span>
+                <span className="text-white text-label font-medium">+{items.length - 3}</span>
               </div>
             )}
           </div>
 
           {/* Meta */}
           <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-1">Order</p>
+            <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-1">Order</p>
             <p style={{ fontFamily: 'Cormorant Garamond, serif' }} className="text-xl font-semibold text-[#111] leading-none">
               #{order.id}
             </p>
@@ -202,7 +202,7 @@ const OrderCard = ({ order, products, index }) => {
         <div className="flex items-center gap-4 sm:gap-6 flex-shrink-0">
           <StatusBadge status={order.status} />
           <div className="text-right hidden sm:block">
-            <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-1">Total</p>
+            <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-1">Total</p>
             <p style={{ fontFamily: 'Cormorant Garamond, serif' }} className="text-lg font-semibold text-[#111]">
               {formatCurrency(order.total)}
             </p>
@@ -221,7 +221,7 @@ const OrderCard = ({ order, products, index }) => {
 
       {/* Mobile total */}
       <div className="sm:hidden px-5 pb-4 flex justify-between items-center border-t border-black/[0.05] pt-3">
-        <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400">Total</p>
+        <p className="text-label uppercase tracking-[0.12em] text-gray-400">Total</p>
         <p style={{ fontFamily: 'Cormorant Garamond, serif' }} className="text-lg font-semibold text-[#111]">
           {formatCurrency(order.total)}
         </p>
@@ -258,7 +258,7 @@ const OrderCard = ({ order, products, index }) => {
                   <div className="text-right flex-shrink-0">
                     <p className="text-sm font-semibold text-[#111]">{formatCurrency(price)}</p>
                     {item.price && item.total && Number(item.price) !== Number(item.total) && (
-                      <p className="text-[10px] text-gray-400 mt-0.5">Unit: {formatCurrency(item.price)}</p>
+                      <p className="text-label text-gray-400 mt-0.5">Unit: {formatCurrency(item.price)}</p>
                     )}
                   </div>
                 </div>
@@ -272,7 +272,7 @@ const OrderCard = ({ order, products, index }) => {
             {/* Billing */}
             {(billingName || order.billing?.email || order.billing?.phone) && (
               <div className="bg-white px-5 sm:px-7 py-5">
-                <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-3">Billing</p>
+                <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-3">Billing</p>
                 {billingName        && <p className="text-sm font-semibold text-[#111]">{billingName}</p>}
                 {order.billing?.email && <p className="text-xs text-gray-500 mt-1">{order.billing.email}</p>}
                 {order.billing?.phone && <p className="text-xs text-gray-500 mt-0.5">{order.billing.phone}</p>}
@@ -282,14 +282,14 @@ const OrderCard = ({ order, products, index }) => {
             {/* Shipping */}
             {addressLine && (
               <div className="bg-white px-5 sm:px-7 py-5">
-                <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-3">Delivery address</p>
+                <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-3">Delivery address</p>
                 <p className="text-xs text-gray-500 leading-6">{addressLine}</p>
               </div>
             )}
 
             {/* Payment */}
             <div className="bg-white px-5 sm:px-7 py-5">
-              <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-3">Payment method</p>
+              <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-3">Payment method</p>
               <p className="text-sm font-semibold text-[#111]">
                 {order.payment_method_title || order.payment_method || order.paymentMethod || 'OPay Transfer'}
               </p>
@@ -297,7 +297,7 @@ const OrderCard = ({ order, products, index }) => {
 
             {/* Totals */}
             <div className="bg-white px-5 sm:px-7 py-5">
-              <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-3">Summary</p>
+              <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-3">Summary</p>
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs text-gray-500">
                   <span>Subtotal</span>
@@ -312,7 +312,7 @@ const OrderCard = ({ order, products, index }) => {
                   </div>
                 )}
                 <div className="flex justify-between text-xs pt-2 mt-1 border-t border-black/[0.07]">
-                  <span className="text-gray-400 uppercase tracking-[0.3em] text-[9px]">Total</span>
+                  <span className="text-gray-400 uppercase tracking-[0.12em] text-label">Total</span>
                   <span style={{ fontFamily: 'Cormorant Garamond, serif' }} className="text-base font-semibold text-[#111]">
                     {formatCurrency(order.total)}
                   </span>
@@ -407,7 +407,7 @@ const MyOrders = () => {
 
         {/* Section header */}
         <div className="mb-7 anim-fade-up">
-          <p className="text-[9px] uppercase tracking-[0.5em] text-gray-400 mb-2">History</p>
+          <p className="text-label uppercase tracking-[0.5em] text-gray-400 mb-2">History</p>
           <h2 style={{ fontFamily: 'Cormorant Garamond, serif' }} className="text-3xl sm:text-4xl font-semibold text-[#111]">
             Your Orders
           </h2>

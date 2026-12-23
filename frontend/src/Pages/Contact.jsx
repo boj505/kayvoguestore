@@ -222,7 +222,7 @@ const InfoCard = ({ icon, label, sub, href, external }) => (
     </div>
     <div>
       <p className="text-[13.5px] font-medium text-[#111] mb-1" style={clash}>{label}</p>
-      <p className="text-[12px] text-black/45 leading-[1.7]" style={clash}>{sub}</p>
+      <p className="text-label text-black/70 leading-[1.7]" style={clash}>{sub}</p>
     </div>
   </a>
 )
@@ -241,7 +241,7 @@ const SuccessState = ({ onReset }) => (
     >
       Message received.
     </h3>
-    <p className="text-[13.5px] text-black/50 leading-[1.8] max-w-sm mb-10" style={clash}>
+    <p className="text-[13.5px] text-black/70 leading-[1.8] max-w-sm mb-10" style={clash}>
       We'll get back to you within 24 hours. For faster help, reach us on WhatsApp.
     </p>
     <div className="flex flex-col sm:flex-row gap-3">
@@ -249,7 +249,7 @@ const SuccessState = ({ onReset }) => (
         href="https://wa.me/2340000000000"
         target="_blank"
         rel="noreferrer"
-        className="cta-btn inline-flex items-center gap-2.5 bg-[#111] text-white px-7 py-4 text-[10px] tracking-[0.38em] uppercase"
+        className="cta-btn inline-flex items-center gap-2.5 bg-[#111] text-white px-7 py-4 text-label tracking-[0.12em] uppercase"
       >
         <span className="flex items-center gap-2.5">
           <IconWhatsapp />
@@ -258,7 +258,7 @@ const SuccessState = ({ onReset }) => (
       </a>
       <button
         onClick={onReset}
-        className="ghost-btn border border-black/15 px-7 py-4 text-[10px] tracking-[0.38em] uppercase text-[#111]"
+        className="ghost-btn border border-black/15 px-7 py-4 text-label tracking-[0.12em] uppercase text-[#111]"
       >
         Send another
       </button>
@@ -343,7 +343,7 @@ const Contact = () => {
 
         {/* ── HERO ── */}
         <section className="px-5 sm:px-10 lg:px-20 pt-32 sm:pt-40 pb-16 sm:pb-20 max-w-[1400px] mx-auto">
-          <p className="hero-line d0 text-[9px] tracking-[0.55em] uppercase text-black/35 mb-6">
+          <p className="hero-line d0 text-label tracking-[0.55em] uppercase text-black/70 mb-6">
             Contact
           </p>
           <h1
@@ -352,7 +352,7 @@ const Contact = () => {
           >
             Let's talk.
           </h1>
-          <p className="hero-line d2 text-[14px] sm:text-[15px] text-black/50 leading-[1.8] max-w-lg">
+          <p className="hero-line d2 text-[14px] sm:text-[15px] text-black/70 leading-[1.8] max-w-lg">
             Questions, orders, returns — we're here for all of it. Send us a message and we'll get back to you fast.
           </p>
         </section>
@@ -370,7 +370,7 @@ const Contact = () => {
               ) : (
                 <>
                   <div className="mb-10">
-                    <p className="text-[9px] tracking-[0.52em] uppercase text-black/30 mb-3">Send a message</p>
+                    <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-3">Send a message</p>
                     <h2
                       className="text-[#111]"
                       style={{ ...cg, fontSize: 'clamp(1.7rem, 3.5vw, 2.6rem)', fontWeight: 600 }}
@@ -382,7 +382,7 @@ const Contact = () => {
                   {/* Error notice */}
                   {Object.keys(errors).length > 0 && (
                     <div className="mb-7 border border-red-200 bg-red-50 px-5 py-3">
-                      <p className="text-[12px] text-red-600" style={clash}>
+                      <p className="text-label text-red-600" style={clash}>
                         Please fill in all required fields.
                       </p>
                     </div>
@@ -410,7 +410,7 @@ const Contact = () => {
                           <option value="" disabled hidden>Select topic</option>
                           {SUBJECTS.map(s => <option key={s} value={s}>{s}</option>)}
                         </select>
-                        <span className="absolute right-0 top-1/2 -translate-y-1/2 text-black/30 pointer-events-none">
+                        <span className="absolute right-0 top-1/2 -translate-y-1/2 text-black/70 pointer-events-none">
                           <IconChevronDown />
                         </span>
                         <div
@@ -418,14 +418,14 @@ const Contact = () => {
                           style={{ pointerEvents: 'none' }}
                         />
                         <span
-                          className="absolute left-0 top-[3px] text-[8px] tracking-[0.42em] uppercase text-[#111] pointer-events-none"
+                          className="absolute left-0 top-[3px] text-label tracking-[0.12em] uppercase text-[#111] pointer-events-none"
                           style={clash}
                         >
                           {form.subject ? 'Topic' : ''}
                         </span>
                         {!form.subject && (
                           <span
-                            className="absolute left-0 top-1/2 -translate-y-1/2 text-[10px] tracking-[0.42em] uppercase text-black/30 pointer-events-none"
+                            className="absolute left-0 top-1/2 -translate-y-1/2 text-label tracking-[0.12em] uppercase text-black/70 pointer-events-none"
                             style={clash}
                           >
                             Topic
@@ -448,7 +448,7 @@ const Contact = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="cta-btn w-full flex items-center justify-center gap-3 bg-[#111] text-white py-5 text-[10.5px] tracking-[0.42em] uppercase"
+                      className="cta-btn w-full flex items-center justify-center gap-3 bg-[#111] text-white py-5 text-label tracking-[0.12em] uppercase"
                     >
                       {submitting ? (
                         <span className="flex items-center gap-2.5">
@@ -463,9 +463,9 @@ const Contact = () => {
                       )}
                     </button>
 
-                    <p className="text-[10px] text-black/28 text-center leading-[1.7]" style={clash}>
+                    <p className="text-label text-black/70 text-center leading-[1.7]" style={clash}>
                       For fastest help, reach us directly on{' '}
-                      <a href="https://wa.me/2340000000000" target="_blank" rel="noreferrer" className="underline underline-offset-2 text-black/45 hover:text-[#111] transition-colors">
+                      <a href="https://wa.me/2340000000000" target="_blank" rel="noreferrer" className="underline underline-offset-2 text-black/70 hover:text-[#111] transition-colors">
                         WhatsApp
                       </a>
                       .
@@ -479,7 +479,7 @@ const Contact = () => {
             <div ref={infoRef} className="reveal space-y-4" style={{ transitionDelay: '.1s' }}>
 
               <div className="mb-8">
-                <p className="text-[9px] tracking-[0.52em] uppercase text-black/30 mb-3">Reach us directly</p>
+                <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-3">Reach us directly</p>
                 <h2
                   className="text-[#111]"
                   style={{ ...cg, fontSize: 'clamp(1.5rem, 3vw, 2.2rem)', fontWeight: 600 }}
@@ -526,8 +526,8 @@ const Contact = () => {
                 <div className="space-y-3">
                   {HOURS.map(({ day, time }) => (
                     <div key={day} className="flex justify-between items-baseline gap-4">
-                      <span className="text-[11.5px] text-black/45" style={clash}>{day}</span>
-                      <span className="text-[11.5px] text-[#111] font-medium text-right" style={clash}>{time}</span>
+                      <span className="text-label text-black/70" style={clash}>{day}</span>
+                      <span className="text-label text-[#111] font-medium text-right" style={clash}>{time}</span>
                     </div>
                   ))}
                 </div>
@@ -535,7 +535,7 @@ const Contact = () => {
 
               {/* Quick links */}
               <div className="bg-[#111] px-6 py-7 mt-2">
-                <p className="text-[8.5px] tracking-[0.4em] uppercase text-white/30 mb-4" style={clash}>Quick links</p>
+                <p className="text-label tracking-[0.12em] uppercase text-white/85 mb-4" style={clash}>Quick links</p>
                 <div className="space-y-3">
                   {[
                     { label: 'FAQs',     to: '/faqs' },
@@ -547,10 +547,10 @@ const Contact = () => {
                       to={to}
                       className="flex items-center justify-between group py-2 border-b border-white/[0.08]"
                     >
-                      <span className="text-[12px] tracking-[0.06em] uppercase text-white/55 group-hover:text-white/90 transition-colors" style={clash}>
+                      <span className="text-label tracking-[0.06em] uppercase text-white/85 group-hover:text-white/90 transition-colors" style={clash}>
                         {label}
                       </span>
-                      <span className="text-white/25 group-hover:text-white/55 group-hover:translate-x-0.5 transition-all duration-200">
+                      <span className="text-white/85 group-hover:text-white/85 group-hover:translate-x-0.5 transition-all duration-200">
                         <IconArrow />
                       </span>
                     </Link>

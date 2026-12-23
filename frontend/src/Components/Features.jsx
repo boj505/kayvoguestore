@@ -1,8 +1,8 @@
 import React from 'react'
 import {
-  AddShoppingCartOutlined,
-  SupportAgent,
-  MonetizationOnOutlined,
+  CardGiftcardOutlined,
+  SupportAgentOutlined,
+  AssignmentReturnOutlined,
   LocalShippingOutlined
 } from '@mui/icons-material'
 
@@ -13,17 +13,17 @@ const features = [
     desc: 'Swift and reliable delivery across Nigeria.'
   },
   {
-    icon: <SupportAgent />,
+    icon: <SupportAgentOutlined />,
     title: 'Customer Support',
     desc: 'Quick responses and seamless order assistance.'
   },
   {
-    icon: <MonetizationOnOutlined />,
+    icon: <AssignmentReturnOutlined />,
     title: '30 Days Guarantee',
     desc: 'Easy returns within 30 days of purchase.'
   },
   {
-    icon: <AddShoppingCartOutlined />,
+    icon: <CardGiftcardOutlined />,
     title: 'Exclusive Rewards',
     desc: 'Enjoy free items on orders above ₦50,000.'
   }
@@ -74,7 +74,7 @@ const Features = () => {
             </h3>
 
             {/* Description */}
-            <p className="font-[clash_display] text-xs text-gray-500 leading-relaxed">
+            <p className="font-[clash_display] text-sm text-gray-700 leading-relaxed">
               {item.desc}
             </p>
 

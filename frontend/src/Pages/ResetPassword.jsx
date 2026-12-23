@@ -235,7 +235,7 @@ const ResetPassword = () => {
         <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-20 py-16">
           <div className="w-full max-w-sm mx-auto text-center">
             <div className="anim-fade-up mb-8">
-              <Link to="/" className="text-[9px] uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
+              <Link to="/" className="text-label uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
                 ← Back to shop
               </Link>
             </div>
@@ -274,13 +274,13 @@ const ResetPassword = () => {
 
             {/* Brand word-mark */}
             <div className="anim-fade-up mb-12">
-              <Link to="/" className="text-[9px] uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
+              <Link to="/" className="text-label uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
                 ← Back to shop
               </Link>
             </div>
 
             <div className="anim-fade-up delay-1 mb-10">
-              <p className="text-[9px] uppercase tracking-[0.5em] text-gray-400 mb-3">Reset password</p>
+              <p className="text-label uppercase tracking-[0.5em] text-gray-400 mb-3">Reset password</p>
               <h1
                 style={{ fontFamily: 'Cormorant Garamond, serif' }}
                 className="text-[clamp(2.4rem,5vw,3.5rem)] font-semibold leading-tight text-[#111]"
@@ -318,12 +318,12 @@ const ResetPassword = () => {
               {/* Password strength */}
               {password && (
                 <div className="anim-fade-up delay-4 mb-6">
-                  <div className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-2">Password requirements</div>
+                  <div className="text-label uppercase tracking-[0.12em] text-gray-400 mb-2">Password requirements</div>
                   <div className="space-y-1">
                     {strength.map((req, i) => (
                       <div key={i} className="flex items-center gap-2">
                         <div className={`w-1.5 h-1.5 rounded-full ${req.pass ? 'bg-green-500' : 'bg-gray-300'}`} />
-                        <span className={`text-[9px] uppercase tracking-[0.2em] ${req.pass ? 'text-green-600' : 'text-gray-400'}`}>
+                        <span className={`text-label uppercase tracking-[0.12em] ${req.pass ? 'text-green-600' : 'text-gray-400'}`}>
                           {req.label}
                         </span>
                       </div>
@@ -367,7 +367,7 @@ const ResetPassword = () => {
               >
                 "Strong passwords keep your account secure."
               </p>
-              <p className="mt-2 text-[9px] uppercase tracking-[0.4em] text-gray-400">Password Security</p>
+              <p className="mt-2 text-label uppercase tracking-[0.12em] text-gray-400">Password Security</p>
             </div>
           </div>
         </div>

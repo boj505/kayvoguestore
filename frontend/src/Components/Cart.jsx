@@ -74,14 +74,14 @@ const EmptyCart = ({ handleCart }) => (
       >
         Your bag is empty
       </p>
-      <p className="font-[clash_display] text-[10px] tracking-[0.18em] uppercase text-black/35">
+      <p className="font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70">
         Discover pieces worth keeping
       </p>
     </div>
     <Link
       to="/shop"
       onClick={handleCart}
-      className="font-[clash_display] text-[10px] tracking-[0.22em] uppercase bg-[#0a0a0a] text-white px-8 py-3.5 hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center gap-2 group"
+      className="font-[clash_display] text-label tracking-[0.12em] uppercase bg-[#0a0a0a] text-white px-8 py-3.5 hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center gap-2 group"
     >
       Shop Collection
       <ArrowForwardOutlined style={{ fontSize: 13 }} className="group-hover:translate-x-0.5 transition-transform duration-200" />
@@ -100,14 +100,14 @@ const ShippingBar = ({ subtotal }) => {
       <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-1.5">
           <LocalShippingOutlined style={{ fontSize: 14, opacity: 0.4 }} />
-          <p className="font-[clash_display] text-[10px] tracking-[0.16em] uppercase text-black/50">
+          <p className="font-[clash_display] text-label tracking-[0.16em] uppercase text-black/70">
             {achieved
               ? 'You have unlocked free delivery!'
               : `${fmt(remaining)} away from free delivery`}
           </p>
         </div>
         {achieved && (
-          <span className="font-[clash_display] text-[9px] tracking-[0.15em] uppercase text-[#2a7a4b]">
+          <span className="font-[clash_display] text-label tracking-[0.15em] uppercase text-[#2a7a4b]">
             ✓ Unlocked
           </span>
         )}
@@ -166,7 +166,7 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
         {/* Top row: name + remove */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-[clash_display] text-[9px] tracking-[0.22em] uppercase text-black/30 mb-1">
+            <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
               {item.category}
             </p>
             <Link to={`/product/${item.id}`}>
@@ -181,7 +181,7 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
           <button
             onClick={handleRemove}
             aria-label="Remove item"
-            className="flex-none mt-0.5 text-black/20 hover:text-[#c8472b] transition-colors duration-200 p-0.5"
+            className="flex-none mt-0.5 text-black/70 hover:text-[#c8472b] transition-colors duration-200 p-0.5"
           >
             <DeleteOutlineOutlined style={{ fontSize: 17 }} />
           </button>
@@ -189,10 +189,10 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
 
         {/* Variant pills */}
         <div className="flex items-center gap-2 mt-2">
-          <span className="font-[clash_display] text-[9px] tracking-[0.14em] uppercase text-black/40 border border-black/10 px-2 py-1">
+          <span className="font-[clash_display] text-label tracking-[0.14em] uppercase text-black/70 border border-black/10 px-2 py-1">
             {item.color}
           </span>
-          <span className="font-[clash_display] text-[9px] tracking-[0.14em] uppercase text-black/40 border border-black/10 px-2 py-1">
+          <span className="font-[clash_display] text-label tracking-[0.14em] uppercase text-black/70 border border-black/10 px-2 py-1">
             Size {item.size}
           </span>
         </div>
@@ -206,7 +206,7 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
               onClick={() => onQtyChange(item.key, item.qty - 1)}
               disabled={item.qty === 1}
               aria-label="Decrease quantity"
-              className="w-8 h-8 flex items-center justify-center text-black/35 hover:text-black disabled:opacity-20 transition-colors duration-150"
+              className="w-8 h-8 flex items-center justify-center text-black/70 hover:text-black disabled:opacity-20 transition-colors duration-150"
             >
               <RemoveOutlined style={{ fontSize: 13 }} />
             </button>
@@ -216,7 +216,7 @@ const CartItem = ({ item, index, onQtyChange, onRemove }) => {
             <button
               onClick={() => onQtyChange(item.key, item.qty + 1)}
               aria-label="Increase quantity"
-              className="w-8 h-8 flex items-center justify-center text-black/35 hover:text-black transition-colors duration-150"
+              className="w-8 h-8 flex items-center justify-center text-black/70 hover:text-black transition-colors duration-150"
             >
               <AddOutlined style={{ fontSize: 13 }} />
             </button>
@@ -303,7 +303,7 @@ const Cart = ({ handleCart }) => {
               Your Bag
             </h2>
             {itemCount > 0 && (
-              <span className="font-[clash_display] text-[10px] tracking-[0.15em] uppercase text-black/35">
+              <span className="font-[clash_display] text-label tracking-[0.15em] uppercase text-black/70">
                 {itemCount} {itemCount === 1 ? 'item' : 'items'}
               </span>
             )}
@@ -311,7 +311,7 @@ const Cart = ({ handleCart }) => {
           <button
             onClick={handleCart}
             aria-label="Close cart"
-            className="w-9 h-9 flex items-center justify-center text-black/35 hover:text-[#0a0a0a] hover:bg-black/[0.04] rounded-full transition-all duration-200"
+            className="w-9 h-9 flex items-center justify-center text-black/70 hover:text-[#0a0a0a] hover:bg-black/[0.04] rounded-full transition-all duration-200"
           >
             <CloseOutlined style={{ fontSize: 19 }} />
           </button>
@@ -340,7 +340,7 @@ const Cart = ({ handleCart }) => {
 
               {/* Promo code */}
               <div className="px-6 py-5 border-b border-black/[0.06]">
-                <p className="font-[clash_display] text-[10px] tracking-[0.2em] uppercase text-black/40 mb-3">
+                <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-3">
                   Promo Code
                 </p>
                 <div className="flex gap-2">
@@ -351,25 +351,25 @@ const Cart = ({ handleCart }) => {
                     onKeyDown={(e) => e.key === 'Enter' && handlePromo()}
                     placeholder="Enter code"
                     disabled={promoApplied}
-                    className={`flex-1 h-11 border font-[clash_display] text-xs tracking-widest uppercase px-4 outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-black/25 bg-transparent transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`flex-1 h-11 border font-[clash_display] text-xs tracking-widest uppercase px-4 outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-black/70 bg-transparent transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
                       promoError ? 'border-[#c8472b]' : 'border-black/15 focus:border-black/40'
                     }`}
                   />
                   <button
                     onClick={handlePromo}
                     disabled={promoApplied || !promoInput.trim()}
-                    className="h-11 px-5 font-[clash_display] text-[10px] tracking-[0.18em] uppercase bg-[#0a0a0a] text-white hover:bg-[#2a2a2a] transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed flex-none"
+                    className="h-11 px-5 font-[clash_display] text-label tracking-[0.18em] uppercase bg-[#0a0a0a] text-white hover:bg-[#2a2a2a] transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed flex-none"
                   >
                     Apply
                   </button>
                 </div>
                 {promoApplied && (
-                  <p className="font-[clash_display] text-[9px] tracking-[0.14em] uppercase text-[#2a7a4b] mt-2">
+                  <p className="font-[clash_display] text-label tracking-[0.14em] uppercase text-[#2a7a4b] mt-2">
                     ✓ KAY10 applied — 10% off
                   </p>
                 )}
                 {promoError && (
-                  <p className="font-[clash_display] text-[9px] tracking-[0.14em] uppercase text-[#c8472b] mt-2">
+                  <p className="font-[clash_display] text-label tracking-[0.14em] uppercase text-[#c8472b] mt-2">
                     Invalid promo code
                   </p>
                 )}
@@ -378,7 +378,7 @@ const Cart = ({ handleCart }) => {
               {/* Order summary */}
               <div className="px-6 py-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-[clash_display] text-[10px] tracking-[0.18em] uppercase text-black/40">
+                  <span className="font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70">
                     Subtotal
                   </span>
                   <span
@@ -391,7 +391,7 @@ const Cart = ({ handleCart }) => {
 
                 {promoApplied && (
                   <div className="flex items-center justify-between">
-                    <span className="font-[clash_display] text-[10px] tracking-[0.18em] uppercase text-[#2a7a4b]">
+                    <span className="font-[clash_display] text-label tracking-[0.18em] uppercase text-[#2a7a4b]">
                       Discount (10%)
                     </span>
                     <span
@@ -404,10 +404,10 @@ const Cart = ({ handleCart }) => {
                 )}
 
                 <div className="flex items-center justify-between">
-                  <span className="font-[clash_display] text-[10px] tracking-[0.18em] uppercase text-black/40">
+                  <span className="font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70">
                     Delivery
                   </span>
-                  <span className="font-[clash_display] text-[10px] tracking-[0.12em] uppercase text-black/40">
+                  <span className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70">
                     {subtotal >= FREE_SHIPPING_THRESHOLD ? (
                       <span className="text-[#2a7a4b]">Free</span>
                     ) : 'Calculated at checkout'}
@@ -415,11 +415,11 @@ const Cart = ({ handleCart }) => {
                 </div>
 
                 <div className="pt-3 border-t border-black/[0.08] flex items-baseline justify-between">
-                  <span className="font-[clash_display] text-[11px] tracking-[0.2em] uppercase text-[#0a0a0a]">
+                  <span className="font-[clash_display] text-label tracking-[0.12em] uppercase text-[#0a0a0a]">
                     Total
                   </span>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-[clash_display] text-[9px] tracking-widest uppercase text-black/30">NGN</span>
+                    <span className="font-[clash_display] text-label tracking-widest uppercase text-black/70">NGN</span>
                     <span
                       className="text-[#0a0a0a]"
                       style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '1.45rem', fontWeight: 400 }}
@@ -439,7 +439,7 @@ const Cart = ({ handleCart }) => {
               <Link
                 to={checkoutLink(items)}
                 onClick={handleCart}
-                className="w-full h-14 bg-[#0a0a0a] text-white font-[clash_display] text-[11px] tracking-[0.22em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group"
+                className="w-full h-14 bg-[#0a0a0a] text-white font-[clash_display] text-label tracking-[0.12em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group"
               >
                 Checkout
                 <ArrowForwardOutlined
@@ -449,7 +449,7 @@ const Cart = ({ handleCart }) => {
               </Link>
               <button
                 onClick={handleCart}
-                className="w-full h-12 font-[clash_display] text-[10px] tracking-[0.2em] uppercase text-black/45 hover:text-black transition-colors duration-200"
+                className="w-full h-12 font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 hover:text-black transition-colors duration-200"
               >
                 Continue Shopping
               </button>
@@ -459,7 +459,7 @@ const Cart = ({ handleCart }) => {
                 {['Visa', 'Mastercard', 'Verve'].map((p) => (
                   <span
                     key={p}
-                    className="font-[clash_display] text-[8px] tracking-[0.12em] uppercase text-black/20 border border-black/10 px-2 py-1"
+                    className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 border border-black/10 px-2 py-1"
                   >
                     {p}
                   </span>

@@ -9,3 +9,9 @@ export const swatches = {
 export const colorsOf = item => item.attributes?.find(a => /colou?r/i.test(a.name))?.options || []
 export const sizesOf = item => item.attributes?.find(a => /size/i.test(a.name))?.options || []
 export const productPath = (item, color) => '/product/' + item.id + (color ? '?color=' + encodeURIComponent(color) : '')
+
+const variants = import.meta.glob('../assets/variants/*.jpg', { eager: true, import: 'default' })
+export function colorImage(item, color) {
+  if (!color) return undefined
+  return variants['../assets/variants/' + item.id + '-' + color.toLowerCase() + '.jpg']
+}

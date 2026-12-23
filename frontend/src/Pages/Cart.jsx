@@ -38,7 +38,7 @@ export default function CartPage() {
             <p className="mt-3 max-w-xl mx-auto text-sm text-black/60">Add products from your shop to see them here. Your selections will stay saved while you browse.</p>
             <Link
               to="/shop"
-              className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-black px-6 py-3 text-[12px] uppercase tracking-[0.24em] text-white transition hover:bg-[#222]"
+              className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-black px-6 py-3 text-label uppercase tracking-[0.12em] text-white transition hover:bg-[#222]"
             >
               Shop products
               <ArrowForwardOutlined style={{ fontSize: 14 }} />
@@ -56,7 +56,7 @@ export default function CartPage() {
           <div className="flex-1 rounded-[28px] border border-black/10 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)]">
             <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.34em] text-black/45">Shopping Cart</p>
+                <p className="text-label uppercase tracking-[0.12em] text-black/70">Shopping Cart</p>
                 <h1 className="mt-3 text-3xl font-[Cormorant Garamond] font-semibold tracking-tight">Your bag</h1>
                 <p className="mt-2 text-sm text-black/60">You have {cartCount} item{cartCount !== 1 ? 's' : ''} in your bag.</p>
               </div>
@@ -80,7 +80,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] uppercase tracking-[0.24em] text-black/45">{item.category || 'Product'}</p>
+                    <p className="text-label uppercase tracking-[0.12em] text-black/70">{item.category || 'Product'}</p>
                     <h2 className="mt-2 text-xl font-[Cormorant Garamond] font-semibold leading-tight">{item.name}</h2>
                     <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-black/60">
                       <span className="rounded-full border border-black/10 bg-white px-3 py-2">Size {item.size || 'N/A'}</span>
@@ -92,7 +92,7 @@ export default function CartPage() {
                           type="button"
                           onClick={() => handleQtyChange(item.key, item.qty - 1)}
                           disabled={item.qty === 1}
-                          className="h-9 w-9 text-black/50 disabled:opacity-30"
+                          className="h-9 w-9 text-black/70 disabled:opacity-30"
                         >
                           <RemoveOutlined style={{ fontSize: 16 }} />
                         </button>
@@ -100,7 +100,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => handleQtyChange(item.key, item.qty + 1)}
-                          className="h-9 w-9 text-black/50"
+                          className="h-9 w-9 text-black/70"
                         >
                           <AddOutlined style={{ fontSize: 16 }} />
                         </button>
@@ -111,7 +111,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => handleRemove(item.key)}
-                          className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-[11px] uppercase tracking-[0.18em] text-black/70"
+                          className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-label uppercase tracking-[0.18em] text-black/70"
                         >
                           <DeleteOutlineOutlined style={{ fontSize: 14 }} /> Remove
                         </button>
@@ -124,7 +124,7 @@ export default function CartPage() {
           </div>
 
           <aside className="flex-none rounded-[28px] border border-black/10 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] xl:w-[360px]">
-            <p className="text-[10px] uppercase tracking-[0.34em] text-black/45">Order summary</p>
+            <p className="text-label uppercase tracking-[0.12em] text-black/70">Order summary</p>
             <div className="mt-5 space-y-4">
               <div className="flex items-center justify-between text-sm text-black/60">
                 <span>Subtotal</span>
@@ -141,7 +141,7 @@ export default function CartPage() {
             </div>
             <Link
               to={checkoutLink(items)}
-              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-black px-6 py-3 text-[12px] uppercase tracking-[0.24em] text-white transition hover:bg-[#222]"
+              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-black px-6 py-3 text-label uppercase tracking-[0.12em] text-white transition hover:bg-[#222]"
             >
               Checkout
               <ArrowForwardOutlined style={{ fontSize: 14 }} />

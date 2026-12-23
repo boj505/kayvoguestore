@@ -261,7 +261,7 @@ const FaqItem = ({ faq, isOpen, onToggle }) => (
       >
         {faq.q}
       </span>
-      <span className={`chevron mt-0.5 text-black/40 flex-shrink-0 ${isOpen ? 'open' : ''}`}>
+      <span className={`chevron mt-0.5 text-black/70 flex-shrink-0 ${isOpen ? 'open' : ''}`}>
         <IconChevron />
       </span>
     </button>
@@ -308,7 +308,7 @@ const Faqs = () => {
 
         {/* ── HERO ── */}
         <section className="px-5 sm:px-10 lg:px-20 pt-32 sm:pt-40 pb-16 sm:pb-20 max-w-[1400px] mx-auto">
-          <p className="hero-line d0 text-[9px] tracking-[0.55em] uppercase text-black/35 mb-6">
+          <p className="hero-line d0 text-label tracking-[0.55em] uppercase text-black/70 mb-6">
             Help centre
           </p>
           <h1
@@ -317,13 +317,13 @@ const Faqs = () => {
           >
             Frequently asked questions.
           </h1>
-          <p className="hero-line d2 text-[14px] sm:text-[15px] text-black/50 leading-[1.8] max-w-xl mb-10">
+          <p className="hero-line d2 text-[14px] sm:text-[15px] text-black/70 leading-[1.8] max-w-xl mb-10">
             Everything you need to know about shopping, shipping, and returns at KayVogue.
           </p>
 
           {/* Search bar */}
           <div className="hero-line d3 relative max-w-lg">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-black/70">
               <IconSearch />
             </span>
             <input
@@ -331,7 +331,7 @@ const Faqs = () => {
               value={searchQuery}
               onChange={e => { setSearchQuery(e.target.value); setOpenId(null) }}
               placeholder="Search questions…"
-              className="w-full bg-white border border-black/[0.1] pl-11 pr-5 py-4 text-[13px] text-[#111] placeholder:text-black/25 outline-none focus:border-black/30 transition-colors"
+              className="w-full bg-white border border-black/[0.1] pl-11 pr-5 py-4 text-[13px] text-[#111] placeholder:text-black/70 outline-none focus:border-black/30 transition-colors"
               style={clash}
             />
           </div>
@@ -352,8 +352,8 @@ const Faqs = () => {
                   <button
                     key={cat.id}
                     onClick={() => { setActiveCategory(cat.id); setOpenId(null); setSearchQuery('') }}
-                    className={`cat-pill flex-shrink-0 h-9 px-4 border text-[10px] tracking-[0.25em] uppercase whitespace-nowrap ${
-                      activeCategory === cat.id && !searchQuery ? 'active' : 'border-black/15 text-black/45'
+                    className={`cat-pill flex-shrink-0 h-9 px-4 border text-label tracking-[0.12em] uppercase whitespace-nowrap ${
+                      activeCategory === cat.id && !searchQuery ? 'active' : 'border-black/15 text-black/70'
                     }`}
                   >
                     {cat.label}
@@ -363,16 +363,16 @@ const Faqs = () => {
 
               {/* Desktop: vertical list */}
               <nav className="hidden lg:block sticky top-28">
-                <p className="text-[8.5px] tracking-[0.45em] uppercase text-black/30 mb-5">Topics</p>
+                <p className="text-label tracking-[0.12em] uppercase text-black/70 mb-5">Topics</p>
                 <ul className="space-y-1">
                   {FAQ_DATA.map(cat => (
                     <li key={cat.id}>
                       <button
                         onClick={() => { setActiveCategory(cat.id); setOpenId(null); setSearchQuery('') }}
-                        className={`w-full text-left px-0 py-2.5 text-[12.5px] tracking-[0.06em] transition-opacity border-l-2 pl-4 ${
+                        className={`w-full text-left px-0 py-2.5 text-label tracking-[0.06em] transition-opacity border-l-2 pl-4 ${
                           activeCategory === cat.id && !searchQuery
                             ? 'border-[#111] text-[#111] font-medium'
-                            : 'border-transparent text-black/40 hover:text-black/70'
+                            : 'border-transparent text-black/70 hover:text-black/70'
                         }`}
                         style={clash}
                       >
@@ -384,10 +384,10 @@ const Faqs = () => {
 
                 {/* Quick links */}
                 <div className="mt-12 border-t border-black/[0.07] pt-8">
-                  <p className="text-[8.5px] tracking-[0.45em] uppercase text-black/28 mb-5">Get help</p>
+                  <p className="text-label tracking-[0.12em] uppercase text-black/70 mb-5">Get help</p>
                   <a
                     href="mailto:support@kayvogue.com"
-                    className="flex items-center gap-2.5 text-[12px] text-black/45 hover:text-[#111] transition-colors mb-3"
+                    className="flex items-center gap-2.5 text-label text-black/70 hover:text-[#111] transition-colors mb-3"
                     style={clash}
                   >
                     <IconMail />
@@ -397,7 +397,7 @@ const Faqs = () => {
                     href="https://wa.me/2340000000000"
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2.5 text-[12px] text-black/45 hover:text-[#111] transition-colors"
+                    className="flex items-center gap-2.5 text-label text-black/70 hover:text-[#111] transition-colors"
                     style={clash}
                   >
                     <IconWhatsapp />
@@ -418,7 +418,7 @@ const Faqs = () => {
                   >
                     {currentCat?.label}
                   </h2>
-                  <p className="text-[11px] tracking-[0.25em] uppercase text-black/30">
+                  <p className="text-label tracking-[0.12em] uppercase text-black/70">
                     {currentCat?.faqs.length} questions
                   </p>
                 </div>
@@ -426,7 +426,7 @@ const Faqs = () => {
 
               {searchQuery && (
                 <div className="mb-4">
-                  <p className="text-[12px] text-black/40" style={clash}>
+                  <p className="text-label text-black/70" style={clash}>
                     {filteredFaqs.length} result{filteredFaqs.length !== 1 ? 's' : ''} for &ldquo;{searchQuery}&rdquo;
                   </p>
                 </div>
@@ -448,7 +448,7 @@ const Faqs = () => {
                   <p style={{ ...cg, fontSize: '1.4rem', fontWeight: 600 }} className="text-[#111] mb-2">
                     No results found
                   </p>
-                  <p className="text-[13px] text-black/40" style={clash}>
+                  <p className="text-[13px] text-black/70" style={clash}>
                     Try a different keyword or browse the categories on the left.
                   </p>
                 </div>
@@ -462,7 +462,7 @@ const Faqs = () => {
           <div className="max-w-[1400px] mx-auto px-5 sm:px-10 lg:px-20 py-16 sm:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center">
               <div>
-                <p className="text-[9px] tracking-[0.52em] uppercase text-black/30 mb-3" style={clash}>
+                <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-3" style={clash}>
                   Still have questions?
                 </p>
                 <h2
@@ -471,7 +471,7 @@ const Faqs = () => {
                 >
                   We're here to help.
                 </h2>
-                <p className="text-[13.5px] text-black/50 leading-[1.8] max-w-md" style={clash}>
+                <p className="text-[13.5px] text-black/70 leading-[1.8] max-w-md" style={clash}>
                   Our team responds within a few hours on WhatsApp, and within 24 hours by email.
                 </p>
               </div>
@@ -481,7 +481,7 @@ const Faqs = () => {
                   href="https://wa.me/2340000000000"
                   target="_blank"
                   rel="noreferrer"
-                  className="cta-btn inline-flex items-center justify-center gap-2.5 bg-[#111] text-white px-7 py-4 text-[10px] tracking-[0.38em] uppercase"
+                  className="cta-btn inline-flex items-center justify-center gap-2.5 bg-[#111] text-white px-7 py-4 text-label tracking-[0.12em] uppercase"
                 >
                   <span className="flex items-center gap-2.5">
                     <IconWhatsapp />
@@ -490,7 +490,7 @@ const Faqs = () => {
                 </a>
                 <Link
                   to="/contact"
-                  className="ghost-btn inline-flex items-center justify-center gap-2 border border-black/20 px-7 py-4 text-[10px] tracking-[0.38em] uppercase text-[#111]"
+                  className="ghost-btn inline-flex items-center justify-center gap-2 border border-black/20 px-7 py-4 text-label tracking-[0.12em] uppercase text-[#111]"
                 >
                   Contact form
                   <IconArrow />

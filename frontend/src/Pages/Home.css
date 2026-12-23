@@ -44,13 +44,13 @@
 .campaign::after {
   content: '';
   z-index: -1;
-  background: linear-gradient(90deg,#09090882,transparent 64%),linear-gradient(0deg,#09090880,transparent 25%);
+  background: linear-gradient(90deg,#090908a8,transparent 64%),linear-gradient(0deg,#09090880,transparent 25%);
 }
 .campaign-copy { margin-left: 1.5vw }
 .campaign-label, .campaign-links a, .campaign-controls {
   display: flex;
   align-items: center;
-  font: 600 11px/1.3 Arial, sans-serif;
+  font: 600 13px/1.4 Arial, sans-serif;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -124,7 +124,7 @@
 }
 .store-home :is(#categories,#new-arrivals,.home-joggers) p:has(+ h2) {
   color: var(--wine);
-  font: 600 10px Arial,sans-serif;
+  font: 600 13px Arial,sans-serif;
   letter-spacing: .2em;
 }
 .store-home #categories .group { border-radius: 4px; height: clamp(260px,30vw,480px) !important }
@@ -138,7 +138,7 @@
 .store-home .rfm-child .rounded-full { height: 6px; width: 6px }
 @media(max-width:900px){
   .campaign-links { gap: 16px }
-  .campaign-links a { font-size: 10px; letter-spacing: .06em }
+  .campaign-links a { font-size: 12px; letter-spacing: .06em }
   .campaign-links a:first-child { padding: 15px; gap: 12px }
   .campaign-frame { object-position: 65% top }
 }
@@ -150,8 +150,8 @@
   .campaign::after { background: linear-gradient(0deg,#080807ed,#0808078a 42%,transparent 80%) }
   .campaign-copy { margin: 0 }
   .campaign h1 { font-size: clamp(54px,14.8vw,84px); margin: 15px 0 }
-  .campaign-label { font-size: 9px }
-  .campaign-desc { font-size: 14px; max-width: 330px }
+  .campaign-label { font-size: 12px }
+  .campaign-desc { font-size: 16px; max-width: 330px }
   .campaign-links { margin-top: 18px }
   .campaign-controls { left: var(--gutter); bottom: 16px; gap: 4px }
   .campaign-controls .campaign-arrow { width: 36px; height: 36px }
@@ -163,7 +163,7 @@
 }
 @media(max-width:370px){
   .campaign-links { gap: 12px }
-  .campaign-links a { font-size: 9px }
+  .campaign-links a { font-size: 12px }
   .campaign-links a:first-child { padding: 13px 10px }
   .campaign-controls .campaign-track { width: 24px }
 }

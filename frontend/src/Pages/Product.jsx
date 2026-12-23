@@ -1,3 +1,5 @@
+import { useCatalog } from '../api/Woocommerce'
+import { colorImage } from '../utils/variants'
 import { useLocation } from 'react-router-dom'
 import { colorsOf, swatches, sizesOf } from '../utils/variants'
 import { optionsLink, checkoutLink } from '../api/checkout'
@@ -156,17 +158,17 @@ const AccordionItem = ({ title, body, defaultOpen = false }) => {
         className="w-full flex items-center justify-between py-4 text-left group"
       >
         <span style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.15em' }}
-          className="text-[10px] uppercase text-[#0a0a0a] font-semibold group-hover:text-[#5a4a3a] transition-colors">
+          className="text-label uppercase text-[#0a0a0a] font-semibold group-hover:text-[#5a4a3a] transition-colors">
           {title}
         </span>
         <ExpandMoreOutlined
-          style={{ fontSize: 18, color: '#9a9188' }}
+          style={{ fontSize: 18, color: '#605a55' }}
           className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
         />
       </button>
       <div className="overflow-hidden transition-all duration-400 ease-out" style={{ maxHeight: open ? '300px' : '0px' }}>
         <p style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.03em' }}
-          className="text-[12px] leading-relaxed text-[#7a7068] pb-5">
+          className="text-label leading-relaxed text-[#7a7068] pb-5">
           {body}
         </p>
       </div>
@@ -179,11 +181,11 @@ const StockBar = ({ left }) => {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] text-[#c8472b]" style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.05em' }}>
+        <span className="flex items-center gap-1.5 text-label text-[#c8472b]" style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.05em' }}>
           <LocalFireDepartmentOutlined style={{ fontSize: 13 }} />
           Only {left} left in stock
         </span>
-        <span className="text-[11px] text-[#9a9188]" style={{ fontFamily: 'var(--font-ui)' }}>
+        <span className="text-label text-[#605a55]" style={{ fontFamily: 'var(--font-ui)' }}>
           High demand
         </span>
       </div>
@@ -204,7 +206,7 @@ const ShippingProgress = ({ cartTotal }) => {
     <div className="bg-[#f5f1eb] rounded px-4 py-3 flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <LocalShippingOutlined style={{ fontSize: 15, color: remaining === 0 ? '#2a7a3e' : '#9a9188' }} />
-        <span style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.03em' }} className="text-[11px] text-[#5a5048]">
+        <span style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.03em' }} className="text-label text-[#5a5048]">
           {remaining === 0
             ? '🎉 You qualify for FREE delivery!'
             : `Add ${fmt(remaining)} more for free delivery`}
@@ -242,6 +244,8 @@ const ImageZoomModal = ({ src, onClose }) => (
 
 // ─── Main Component ───────────────────────────────────────────────────
 const Product = () => {
+  const catalog = useCatalog()
+  const loadedRoute = useRef(null)
   const { id } = useParams()
   const { search } = useLocation()
   const touch = useRef(null)
@@ -261,6 +265,8 @@ const Product = () => {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
   const [notification, setNotification]   = useState(null)
   const [recentlyViewedProducts, setRecentlyViewedProducts] = useState([])
+  const colorPhoto = colorImage(product, product?.colors[activeColor]?.label)
+  const gallery = colorPhoto ? [colorPhoto] : product?.images
   const hasColors = Array.isArray(product?.colors) && product.colors.length > 0
 
   const cart      = useCart()
@@ -354,10 +360,18 @@ const handleViewedAddToCart = (p) =>
   useEffect(() => {
     const loadProduct = async () => {
       if (!id) return
+      const route = id + search
+      if (loadedRoute.current === route) {
+        const live = catalog.find(item => String(item.id) === String(id))
+        if (live) setProduct(buildProductData(live))
+        else setError('This item is no longer available.')
+        return
+      }
       setLoading(true)
       setError(null)
       try {
         const response = await fetchProduct(id)
+        loadedRoute.current = route
         setProduct(buildProductData(response))
         setMainImg(0)
         const options = new URLSearchParams(search)
@@ -374,7 +388,7 @@ const handleViewedAddToCart = (p) =>
       }
     }
     loadProduct()
-  }, [id, search])
+  }, [catalog, id, search])
 
   // Fake social proof notification
   useEffect(() => {
@@ -394,14 +408,18 @@ const handleViewedAddToCart = (p) =>
 
   const handleColorSelect = (idx, imgIdx) => {
     setActiveColor(idx)
-    setMainImg(Math.min(imgIdx, (product?.images?.length || 1) - 1))
+    setMainImg(colorImage(product, product.colors[idx].label) ? 0 : Math.min(imgIdx, (product?.images?.length || 1) - 1))
   }
 
-  const handleShare = async () => {
+  const handleShare = async event => {
+    event.stopPropagation()
+    const url = new URL(window.location.href)
     try {
-      await navigator.share({ title: `KayVogue — ${product.name}`, url: window.location.href })
+      if (hasColors) url.searchParams.set('color', product.colors[activeColor].label)
+      if (activeSize) url.searchParams.set('size', activeSize)
+      await navigator.share({ title: `KayVogue — ${product.name}`, url: url.href })
     } catch {
-      navigator.clipboard.writeText(window.location.href)
+      navigator.clipboard.writeText(url.href)
       toast.success('Link copied to clipboard!', { duration: 1500 })
     }
   }
@@ -415,7 +433,7 @@ const handleViewedAddToCart = (p) =>
       <main className="w-full min-h-screen flex items-center justify-center bg-[#faf8f5]">
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-2 border-[#0a0a0a]/20 border-t-[#0a0a0a] rounded-full animate-spin" />
-          <p style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.15em' }} className="text-[11px] uppercase text-[#9a9188]">
+          <p style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.15em' }} className="text-label uppercase text-[#605a55]">
             Loading product…
           </p>
         </div>
@@ -428,7 +446,7 @@ const handleViewedAddToCart = (p) =>
       <main className="w-full min-h-screen flex items-center justify-center bg-[#faf8f5] p-6">
         <div className="max-w-sm text-center">
           <div className="w-16 h-16 rounded-full bg-[#f0ece6] flex items-center justify-center mx-auto mb-5">
-            <InfoOutlined style={{ fontSize: 28, color: '#9a9188' }} />
+            <InfoOutlined style={{ fontSize: 28, color: '#605a55' }} />
           </div>
           <p className="font-semibold text-[#0a0a0a] mb-2">Product not found</p>
           <p className="text-sm text-[#7a7068] mb-6">{error || 'The selected product could not be found.'}</p>
@@ -567,10 +585,10 @@ const handleViewedAddToCart = (p) =>
               <span className="text-sm">🛍️</span>
             </div>
             <div>
-              <p style={{ fontFamily: 'var(--font-ui)' }} className="text-[11px] font-semibold text-[#0a0a0a] leading-tight">
+              <p style={{ fontFamily: 'var(--font-ui)' }} className="text-label font-semibold text-[#0a0a0a] leading-tight">
                 {notification}
               </p>
-              <p style={{ fontFamily: 'var(--font-ui)' }} className="text-[10px] text-[#9a9188] mt-0.5">
+              <p style={{ fontFamily: 'var(--font-ui)' }} className="text-label text-[#605a55] mt-0.5">
                 just purchased this item
               </p>
             </div>
@@ -588,14 +606,14 @@ const handleViewedAddToCart = (p) =>
           {/* ── Breadcrumb ─────────────────────────────────────── */}
           <div className="flex items-center gap-2 mb-8 fade-up-1">
             <Link to="/shop" className="flex items-center gap-1 hover:text-[#5a4a3a] transition-colors"
-              style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.1em', color: '#9a9188' }}>
+              style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.1em', color: '#605a55' }}>
               <ChevronLeftOutlined style={{ fontSize: 14 }} />
               Shop
             </Link>
             <span style={{ color: '#c8c0b8' }}>/</span>
-            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#9a9188' }}>{product.category}</span>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55' }}>{product.category}</span>
             <span style={{ color: '#c8c0b8' }}>/</span>
-            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#5a5048' }} className="truncate max-w-[160px]">
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#5a5048' }} className="truncate max-w-[160px]">
               {product.name}
             </span>
           </div>
@@ -608,7 +626,7 @@ const handleViewedAddToCart = (p) =>
 
               {/* Desktop Thumbs (vertical) */}
               <div className="hidden lg:flex flex-col gap-2 no-scroll" style={{ maxHeight: '620px', overflowY: 'auto' }}>
-                {product.images.map((src, i) => (
+                {gallery.map((src, i) => (
                   <button
                     key={i}
                     onClick={() => setMainImg(i)}
@@ -632,9 +650,9 @@ const handleViewedAddToCart = (p) =>
                   style={{ paddingBottom: '118%' }}
                   onMouseEnter={() => setImgHovered(true)}
                   onMouseLeave={() => setImgHovered(false)}
-                  onClick={() => setZoomSrc(getImageSrc(product.images[mainImg]))}
+                  onClick={() => setZoomSrc(getImageSrc(gallery[mainImg]))}
                 >
-                  {product.images.map((src, i) => (
+                  {gallery.map((src, i) => (
                     <img
                       key={i}
                       src={getImageSrc(src)}
@@ -646,7 +664,7 @@ const handleViewedAddToCart = (p) =>
 
                   {/* Tag badge */}
                   {product.tag && (
-                    <div className={`absolute top-4 left-4 font-semibold text-[9px] tracking-[0.22em] uppercase px-3 py-1.5 rounded-sm
+                    <div className={`absolute top-4 left-4 font-semibold text-label tracking-[0.12em] uppercase px-3 py-1.5 rounded-sm
                       ${product.tag === 'Sale' ? 'bg-[#c8472b] text-white' : 'bg-[#0a0a0a] text-white'}`}
                       style={{ fontFamily: 'var(--font-ui)' }}>
                       {product.tag}
@@ -655,7 +673,7 @@ const handleViewedAddToCart = (p) =>
                   )}
 
                   {/* Zoom hint */}
-                  <div className={`absolute bottom-4 right-4 flex items-center gap-1.5 bg-black/30 backdrop-blur-sm text-white/80 text-[10px] rounded-full px-3 py-1.5 transition-opacity duration-300 ${imgHovered ? 'opacity-100' : 'opacity-0'}`}
+                  <div className={`absolute bottom-4 right-4 flex items-center gap-1.5 bg-black/30 backdrop-blur-sm text-white/80 text-label rounded-full px-3 py-1.5 transition-opacity duration-300 ${imgHovered ? 'opacity-100' : 'opacity-0'}`}
                     style={{ fontFamily: 'var(--font-ui)' }}>
                     <ZoomInOutlined style={{ fontSize: 13 }} />
                     Click to zoom
@@ -663,20 +681,20 @@ const handleViewedAddToCart = (p) =>
 
                   {/* Actions */}
                   <div className="absolute top-4 right-4 flex flex-col gap-2">
-                    <button aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => wishlist.toggleWishlist(product.source)}
+                    <button aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'} onClick={e => { e.stopPropagation(); wishlist.toggleWishlist(product.source) }}
                       className="wishlist-btn w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-md">
                       {wishlisted
                         ? <FavoriteOutlined style={{ fontSize: 17, color: '#c8472b' }} className="pop-in" />
                         : <FavoriteBorderOutlined style={{ fontSize: 17, color: '#5a5048' }} />}
                     </button>
-                    <button onClick={handleShare}
+                    <button title="Share product" aria-label="Share product" onClick={handleShare}
                       className="wishlist-btn w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-md">
                       <ShareOutlined style={{ fontSize: 16, color: '#5a5048' }} />
                     </button>
                   </div>
 
                   {/* Counter pill */}
-                  <div className="absolute bottom-4 left-4 bg-black/25 backdrop-blur-sm text-white/70 text-[9px] rounded-full px-2.5 py-1"
+                  <div className="absolute bottom-4 left-4 bg-black/25 backdrop-blur-sm text-white/70 text-label rounded-full px-2.5 py-1"
                     style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.08em' }}>
                     {String(mainImg + 1).padStart(2, '0')} / {String(product.images.length).padStart(2, '0')}
                   </div>
@@ -694,13 +712,13 @@ const handleViewedAddToCart = (p) =>
                       if (Math.abs(dx) > Math.max(40, Math.abs(dy))) handleColorSelect((activeColor + count - Math.sign(dx)) % count, 0)
                     }} onScroll={onMobileScroll}
                     className="no-scroll flex overflow-x-auto snap-x snap-mandatory rounded-lg" style={{ scrollBehavior: 'smooth' }}>
-                    {product.images.map((src, i) => (
+                    {gallery.map((src, i) => (
                       <div key={i} className="relative flex-none snap-start w-full overflow-hidden bg-[#ede9e3]"
                         style={{ paddingBottom: '115%' }}>
                         <img src={getImageSrc(src)} alt={`View ${i + 1}`}
                           className="absolute inset-0 w-full h-full object-cover object-top" />
                         {i === 0 && product.tag && (
-                          <div className={`absolute top-4 left-4 text-[9px] font-semibold tracking-[0.2em] uppercase px-2.5 py-1.5 rounded-sm
+                          <div className={`absolute top-4 left-4 text-label font-semibold tracking-[0.12em] uppercase px-2.5 py-1.5 rounded-sm
                             ${product.tag === 'Sale' ? 'bg-[#c8472b] text-white' : 'bg-[#0a0a0a] text-white'}`}
                             style={{ fontFamily: 'var(--font-ui)' }}>
                             {product.tag}
@@ -708,7 +726,7 @@ const handleViewedAddToCart = (p) =>
                         )}
                         {i === 0 && (
                           <div className="absolute top-4 right-4 flex flex-col gap-2">
-                            <button aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'} onClick={() => wishlist.toggleWishlist(product.source)}
+                            <button aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'} onClick={e => { e.stopPropagation(); wishlist.toggleWishlist(product.source) }}
                               className="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow-md">
                               {wishlisted
                                 ? <FavoriteOutlined style={{ fontSize: 16, color: '#c8472b' }} />
@@ -735,7 +753,7 @@ const handleViewedAddToCart = (p) =>
 
                 {/* Mobile thumb row */}
                 <div className="hidden md:flex lg:hidden gap-2 no-scroll overflow-x-auto mt-1">
-                  {product.images.map((src, i) => (
+                  {gallery.map((src, i) => (
                     <button key={i} onClick={() => setMainImg(i)}
                       className="flex-none overflow-hidden rounded transition-all"
                       style={{ width: 60, height: 72, outline: i === mainImg ? '2px solid #0a0a0a' : '2px solid transparent', outlineOffset: 2, opacity: i === mainImg ? 1 : 0.5 }}>
@@ -751,11 +769,11 @@ const handleViewedAddToCart = (p) =>
 
               {/* Category + SKU */}
               <div className="flex items-center justify-between">
-                <span style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.18em', fontSize: 10 }}
-                  className="uppercase text-[#9a9188] font-medium">
+                <span style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.18em', fontSize: '0.8125rem' }}
+                  className="uppercase text-[#605a55] font-medium">
                   {product.category} · Unisex
                 </span>
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: '#b8b0a8' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#b8b0a8' }}>
                   SKU: {product.sku}
                 </span>
               </div>
@@ -771,14 +789,14 @@ const handleViewedAddToCart = (p) =>
               {product.reviews > 0 && (
               <div className="flex items-center gap-3 flex-wrap">
                 <StarRow rating={product.rating} size={14} />
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#D4942A' }} className="font-semibold">
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#D4942A' }} className="font-semibold">
                   {product.rating}
                 </span>
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#9a9188' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55' }}>
                   ({product.reviews} reviews)
                 </span>
                 <span style={{ color: '#d8d0c8' }}>·</span>
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#9a9188' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55' }}>
                   {product.sold}+ sold
                 </span>
               </div>)}
@@ -793,7 +811,7 @@ const handleViewedAddToCart = (p) =>
                     <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: '#b8b0a8', textDecoration: 'line-through' }}>
                       {fmt(quantity * product.regular_price)}
                     </span>
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em' }}
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', fontWeight: 600, letterSpacing: '0.08em' }}
                       className="bg-[#c8472b] text-white px-2 py-0.5 rounded-sm">
                       SAVE {discount}%
                     </span>
@@ -810,8 +828,8 @@ const handleViewedAddToCart = (p) =>
               <div className="flex flex-wrap gap-2">
                 {product.features.map((f) => (
                   <span key={f} className="flex items-center gap-1.5 bg-[#f0ece6] rounded-full px-3 py-1.5"
-                    style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: '#5a5048', letterSpacing: '0.04em' }}>
-                    <CheckCircleOutlined style={{ fontSize: 11, color: '#2a7a3e' }} />
+                    style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#5a5048', letterSpacing: '0.04em' }}>
+                    <CheckCircleOutlined style={{ fontSize: '0.8125rem', color: '#2a7a3e' }} />
                     {f}
                   </span>
                 ))}
@@ -820,13 +838,13 @@ const handleViewedAddToCart = (p) =>
               {hasColors && (
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.14em', fontWeight: 600 }}
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.14em', fontWeight: 600 }}
                       className="uppercase text-[#0a0a0a]">
                       Colour
                     </span>
-                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: '#5a5048' }}>
+                    <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#5a5048' }}>
                       {product.colors[activeColor]?.label}
-                      {activeColor > 0 && product.images.length === 1 && ' · Preview · Photo shows ' + product.colors[0].label}
+                      {colorPhoto && ' · AI preview · Original color is ' + product.colors[0].label}
                     </span>
                   </div>
                   <div className="flex gap-3 flex-wrap">
@@ -840,7 +858,7 @@ const handleViewedAddToCart = (p) =>
                         outlineOffset: 3,
                       }}>
                       {i === activeColor && (
-                        <span className="absolute inset-0 flex items-center justify-center text-[12px] pop-in"
+                        <span className="absolute inset-0 flex items-center justify-center text-label pop-in"
                           style={{ color: c.label.toLowerCase().includes('white') || c.label.toLowerCase().includes('chalk') ? '#0a0a0a' : 'white' }}>
                           ✓
                         </span>
@@ -854,13 +872,13 @@ const handleViewedAddToCart = (p) =>
               {/* Size Selector */}
               {product.sizes.length > 0 && <div data-size-section>
                 <div className="flex items-center justify-between mb-3">
-                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.14em', fontWeight: 600 }}
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.14em', fontWeight: 600 }}
                     className="uppercase text-[#0a0a0a]">
                     Size
                   </span>
                   <button onClick={() => setSizeGuideOpen(!sizeGuideOpen)}
                     className="flex items-center gap-1 hover:text-[#0a0a0a] transition-colors"
-                    style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#9a9188' }}>
+                    style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55' }}>
                     <InfoOutlined style={{ fontSize: 13 }} />
                     Size Guide
                   </button>
@@ -872,8 +890,8 @@ const handleViewedAddToCart = (p) =>
                 </p>}
                 {sizeGuideOpen && !product.synced && (
                   <div className="mb-3 bg-white border border-[#e8e3dc] rounded-lg p-4 pop-in">
-                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.1em', fontWeight: 600 }}
-                      className="uppercase text-[#9a9188] mb-3">
+                    <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.1em', fontWeight: 600 }}
+                      className="uppercase text-[#605a55] mb-3">
                       {product.isWaistCategory ? 'Waist & Length Measurements' : 'Chest Measurements'}
                     </p>
                     {product.isWaistCategory ? (
@@ -886,8 +904,8 @@ const handleViewedAddToCart = (p) =>
                       <div className="grid grid-cols-3 gap-2">
                         {Object.entries(SIZE_INFO).map(([s, m]) => (
                           <div key={s} className="flex flex-col items-center bg-[#faf8f5] rounded p-2">
-                            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 600 }} className="text-[#0a0a0a]">{s}</span>
-                            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10 }} className="text-[#9a9188] mt-0.5">{m}</span>
+                            <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', fontWeight: 600 }} className="text-[#0a0a0a]">{s}</span>
+                            <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem' }} className="text-[#605a55] mt-0.5">{m}</span>
                           </div>
                         ))}
                       </div>
@@ -920,7 +938,7 @@ const handleViewedAddToCart = (p) =>
 
                 {/* Size hint */}
                 {!product.synced && hoveredSize && (
-                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#7a7068' }} className="mt-2 pop-in">
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#7a7068' }} className="mt-2 pop-in">
                     {product.isWaistCategory
                       ? (() => {
                           const parts = hoveredSize.split(' x ')
@@ -934,7 +952,7 @@ const handleViewedAddToCart = (p) =>
                   </p>
                 )}
                 {!product.synced && !activeSize && !hoveredSize && (
-                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.08em', color: '#b8b0a8' }}
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.08em', color: '#b8b0a8' }}
                     className="uppercase mt-2">
                     ↑ Select your size to continue
                   </p>
@@ -949,7 +967,7 @@ const handleViewedAddToCart = (p) =>
               ) : <>
               {/* Quantity */}
               <div className="flex items-center gap-4">
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.14em', fontWeight: 600 }}
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.14em', fontWeight: 600 }}
                   className="uppercase text-[#0a0a0a]">
                   Qty
                 </span>
@@ -967,7 +985,7 @@ const handleViewedAddToCart = (p) =>
                     <AddOutlined style={{ fontSize: 15 }} />
                   </button>
                 </div>
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#9a9188' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55' }}>
                   {product.stockLeft != null ? product.stockLeft + ' available' : 'Stock confirmed at checkout'}
                 </span>
               </div>
@@ -976,11 +994,11 @@ const handleViewedAddToCart = (p) =>
               <div className="flex flex-col gap-2.5">
                 <button onClick={handleAddToCart} disabled={adding}
                   className={`add-btn w-full h-14 font-semibold text-white rounded-lg tracking-widest uppercase transition-all duration-300 ${adding ? 'btn-shimmer cursor-wait' : 'bg-[#0a0a0a] hover:bg-[#1a1a1a]'}`}
-                  style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.2em' }}>
+                  style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.12em' }}>
                   {adding ? 'Adding to bag…' : 'Add to Bag'}
                 </button>
                 <button onClick={handleBuyNow} className="w-full h-14 font-semibold rounded-lg uppercase tracking-widest transition-all duration-300 border-2 border-[#0a0a0a] text-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-white"
-                  style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.2em' }}>
+                  style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.12em' }}>
                   Buy Now
                 </button>
               </div>
@@ -988,14 +1006,14 @@ const handleViewedAddToCart = (p) =>
               </>}
               {/* Payment methods */}
               <div className="flex items-center justify-center gap-2 flex-wrap py-1">
-                <LockOutlined style={{ fontSize: 12, color: '#b8b0a8' }} />
+                <LockOutlined style={{ fontSize: '0.8125rem', color: '#b8b0a8' }} />
                 {PAYMENT_ICONS.map((p) => (
-                  <span key={p} style={{ fontFamily: 'var(--font-ui)', fontSize: 9, letterSpacing: '0.06em', fontWeight: 600 }}
-                    className="border border-[#ddd8d0] rounded px-2 py-1 text-[#9a9188] bg-white">
+                  <span key={p} style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.06em', fontWeight: 600 }}
+                    className="border border-[#ddd8d0] rounded px-2 py-1 text-[#605a55] bg-white">
                     {p}
                   </span>
                 ))}
-                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: '#b8b0a8' }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#b8b0a8' }}>
                   Secure checkout
                 </span>
               </div>
@@ -1008,10 +1026,10 @@ const handleViewedAddToCart = (p) =>
                       {React.createElement(icon, { style: { fontSize: 15, color: '#7a7068' } })}
                     </div>
                     <div>
-                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 600 }} className="text-[#0a0a0a]">
+                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', fontWeight: 600 }} className="text-[#0a0a0a]">
                         {label}
                       </p>
-                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10 }} className="text-[#9a9188]">
+                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem' }} className="text-[#605a55]">
                         {sub}
                       </p>
                     </div>
@@ -1040,7 +1058,7 @@ const handleViewedAddToCart = (p) =>
               {/* Aggregate block */}
               <div className="flex flex-col gap-5">
                 <div>
-                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.25em', color: '#9a9188' }}
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.12em', color: '#605a55' }}
                     className="uppercase mb-2">Customer Reviews</p>
                   <h2 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(1.6rem,2.5vw,2.2rem)', color: '#0a0a0a' }}>
                     What they say
@@ -1054,7 +1072,7 @@ const handleViewedAddToCart = (p) =>
                     </span>
                     <div className="pb-1">
                       <StarRow rating={product.rating} size={18} />
-                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#9a9188' }} className="mt-1">
+                      <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55' }} className="mt-1">
                         Based on {product.reviews} reviews
                       </p>
                     </div>
@@ -1066,18 +1084,18 @@ const handleViewedAddToCart = (p) =>
                     const pct   = (count / REVIEWS.length) * 100
                     return (
                       <div key={n} className="flex items-center gap-2">
-                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#7a7068', width: 8 }}>{n}</span>
-                        <StarOutlined style={{ fontSize: 11, color: '#D4942A' }} />
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#7a7068', width: 8 }}>{n}</span>
+                        <StarOutlined style={{ fontSize: '0.8125rem', color: '#D4942A' }} />
                         <div className="flex-1 h-1.5 bg-[#ede8e1] rounded-full overflow-hidden">
                           <div className="h-full rounded-full bg-[#D4942A]" style={{ width: `${pct}%` }} />
                         </div>
-                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#9a9188', width: 16 }}>{count}</span>
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#605a55', width: 16 }}>{count}</span>
                       </div>
                     )
                   })}
                 </div>
 
-                <button className="w-full py-3 border border-[#ddd8d0] rounded-lg text-[#0a0a0a] text-[11px] uppercase tracking-widest font-semibold hover:bg-[#0a0a0a] hover:text-white transition-all duration-300"
+                <button className="w-full py-3 border border-[#ddd8d0] rounded-lg text-[#0a0a0a] text-label uppercase tracking-widest font-semibold hover:bg-[#0a0a0a] hover:text-white transition-all duration-300"
                   style={{ fontFamily: 'var(--font-ui)' }}>
                   Write a Review
                 </button>
@@ -1099,8 +1117,8 @@ const handleViewedAddToCart = (p) =>
                             {r.name}
                           </p>
                           {r.verified && (
-                            <p className="flex items-center gap-1" style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: '#2a7a3e' }}>
-                              <CheckCircleOutlined style={{ fontSize: 11 }} />
+                            <p className="flex items-center gap-1" style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#2a7a3e' }}>
+                              <CheckCircleOutlined style={{ fontSize: '0.8125rem' }} />
                               Verified purchase
                             </p>
                           )}
@@ -1108,7 +1126,7 @@ const handleViewedAddToCart = (p) =>
                       </div>
                       <div className="flex flex-col items-end gap-1 flex-none">
                         <StarRow rating={r.rating} size={12} />
-                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 10, color: '#b8b0a8' }}>{r.date}</span>
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#b8b0a8' }}>{r.date}</span>
                       </div>
                     </div>
                     <p style={{ fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.65, color: '#5a5048' }}>
@@ -1127,14 +1145,14 @@ const handleViewedAddToCart = (p) =>
 
               <div className="flex items-end justify-between mb-10">
                 <div>
-                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.25em', color: '#9a9188' }}
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.12em', color: '#605a55' }}
                     className="uppercase mb-2">Recently Viewed</p>
                   <h2 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(1.6rem,2.5vw,2.2rem)', color: '#0a0a0a' }}>
                     Items you viewed recently
                   </h2>
                 </div>
                 <Link to="/shop" className="flex items-center gap-1.5 hover:text-[#0a0a0a] transition-colors group"
-                  style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: '0.14em', color: '#9a9188' }}>
+                  style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.14em', color: '#605a55' }}>
                   View All
                   <ArrowForwardOutlined style={{ fontSize: 13 }} className="group-hover:translate-x-0.5 transition-transform" />
                 </Link>
@@ -1178,7 +1196,7 @@ const handleViewedAddToCart = (p) =>
               <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: '#0a0a0a', lineHeight: 1 }}>
                 {fmt(quantity * product.price)}
               </span>
-              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 9, letterSpacing: '0.1em', color: '#9a9188' }}
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.1em', color: '#605a55' }}
                 className="uppercase truncate mt-0.5">
                 {activeSize
                   ? `Size ${activeSize}${hasColors ? ` · ${product.colors[activeColor]?.label}` : ''}`
@@ -1188,11 +1206,11 @@ const handleViewedAddToCart = (p) =>
             {product.unavailable ? <span className="py-3 text-sm uppercase">Out of stock</span> : <>
             <button onClick={handleAddToCart}
               className={`flex-1 h-12 font-semibold uppercase tracking-widest text-white rounded-lg transition-all duration-300 ${adding ? 'btn-shimmer' : 'bg-[#0a0a0a] hover:bg-[#1a1a1a]'}`}
-              style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.18em' }}>
+              style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.18em' }}>
               {adding ? 'Adding…' : 'Add to Bag'}
             </button>
             <button onClick={handleBuyNow} className="h-12 px-4 font-semibold uppercase tracking-widest text-[#0a0a0a] border border-[#0a0a0a] rounded-lg hover:bg-[#0a0a0a] hover:text-white transition-all duration-300"
-              style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.14em' }}>
+              style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', letterSpacing: '0.14em' }}>
               Buy
             </button>
             </>}

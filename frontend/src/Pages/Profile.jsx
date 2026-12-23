@@ -91,7 +91,7 @@ const Profile = () => {
                   </span>
                 </div>
 
-                <p className="text-[9px] uppercase tracking-[0.5em] text-white/40 mb-2">Account</p>
+                <p className="text-label uppercase tracking-[0.5em] text-white/85 mb-2">Account</p>
                 <h2
                   style={{ fontFamily: 'Cormorant Garamond, serif' }}
                   className="text-3xl sm:text-4xl font-semibold leading-tight text-white"
@@ -102,13 +102,13 @@ const Profile = () => {
                 {/* Meta rows */}
                 <div className="mt-6 space-y-3">
                   {user?.email && (
-                    <div className="flex items-center gap-2.5 text-white/55">
+                    <div className="flex items-center gap-2.5 text-white/85">
                       <MailIcon />
                       <span className="text-xs truncate">{user.email}</span>
                     </div>
                   )}
                   {memberSince && (
-                    <div className="flex items-center gap-2.5 text-white/55">
+                    <div className="flex items-center gap-2.5 text-white/85">
                       <CalendarIcon />
                       <span className="text-xs">Member since {memberSince}</span>
                     </div>
@@ -123,7 +123,7 @@ const Profile = () => {
                   { label: 'Last name',  value: lastName || '—' },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-white px-4 py-4">
-                    <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-1">{label}</p>
+                    <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-1">{label}</p>
                     <p className="text-sm font-medium text-[#111] truncate">{value}</p>
                   </div>
                 ))}
@@ -132,14 +132,14 @@ const Profile = () => {
               {/* Logout */}
               <button
                 onClick={handleLogout}
-                className="logout-btn w-full bg-[#111] text-white text-[10px] uppercase tracking-[0.4em] py-4 hover:bg-[#333]"
+                className="logout-btn w-full bg-[#111] text-white text-label uppercase tracking-[0.12em] py-4 hover:bg-[#333]"
               >
                 Sign out
               </button>
 
               {/* Help link */}
               <div className="bg-white border border-black/[0.07] px-5 py-5 text-center">
-                <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-2">Need help?</p>
+                <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-2">Need help?</p>
                 <a
                   href="mailto:support@yourbrand.com"
                   className="text-xs text-[#111] underline underline-offset-2 hover:no-underline transition-all"

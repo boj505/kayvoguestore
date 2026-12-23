@@ -1,3 +1,5 @@
+import { useCatalog } from '../api/Woocommerce'
+import { colorImage } from '../utils/variants'
 import Swatches from './Swatches'
 import { colorsOf, productPath } from '../utils/variants'
 import { optionsLink } from '../api/checkout'
@@ -210,7 +212,7 @@ const ProductCard = ({ product }) => {
   const [imgError,   setImgError]   = useState(false)
 
   const inWishlist = isWishlisted?.(product.id) ?? false
-  const imgSrc     = imgError ? null : getProductImg(product)
+  const imgSrc     = imgError ? null : colorImage(product, colors[selected]) || getProductImg(product)
 
   const handleBag = (e) => {
     e.preventDefault()
@@ -255,7 +257,7 @@ const ProductCard = ({ product }) => {
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-[#ede9e3]">
-              <span className="text-[9px] tracking-[0.3em] uppercase text-black/25" style={clash}>
+              <span className="text-label tracking-[0.12em] uppercase text-black/70" style={clash}>
                 No image
               </span>
             </div>
@@ -266,7 +268,7 @@ const ProductCard = ({ product }) => {
         {/* Sale badge */}
         {product.on_sale && (
           <div className="absolute top-3 left-3 bg-[#111] px-2.5 py-1">
-            <span className="text-[9px] tracking-[0.3em] uppercase text-white" style={clash}>Sale</span>
+            <span className="text-label tracking-[0.12em] uppercase text-white" style={clash}>Sale</span>
           </div>
         )}
 
@@ -301,11 +303,11 @@ const ProductCard = ({ product }) => {
           {product.name}
         </p>
         <div className="flex items-center gap-2">
-          <p className="text-[12px] text-[#111] font-medium" style={clash}>
+          <p className="text-label text-[#111] font-medium" style={clash}>
             {fmtPrice(product.sale_price || product.price)}
           </p>
           {product.on_sale && product.regular_price && (
-            <p className="text-[11px] text-black/35 line-through" style={clash}>
+            <p className="text-label text-black/70 line-through" style={clash}>
               {fmtPrice(product.regular_price)}
             </p>
           )}
@@ -338,6 +340,7 @@ const ProductCarousel = ({
   // const [toast,    setToast]    = useState('')
   // const toastRef = useRef(null)
 
+  const catalog = useCatalog()
   /* ── Fetch from WooCommerce by category slug ── */
   useEffect(() => {
     if (initialProducts?.length) return
@@ -397,7 +400,7 @@ const ProductCarousel = ({
 
     loadProducts()
     return () => { alive = false }
-  }, [category, categoryId, limit, initialProducts, retry])
+  }, [catalog, category, categoryId, limit, initialProducts, retry])
 
   /* ── Auto-scroll ── */
   useEffect(() => {
@@ -458,7 +461,7 @@ const ProductCarousel = ({
         {showHeader && (
           <div className="flex items-end justify-between px-5 sm:px-10 lg:px-20 mb-7 sm:mb-9">
             <div>
-              <p className="text-[9px] tracking-[0.52em] uppercase text-black/30 mb-2.5">
+              <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-2.5">
                 Collection
               </p>
               <h2
@@ -468,7 +471,7 @@ const ProductCarousel = ({
                 {title}
               </h2>
               {subtitle && (
-                <p className="text-[12.5px] text-black/45 mt-1.5" style={clash}>
+                <p className="text-label text-black/70 mt-1.5" style={clash}>
                   {subtitle}
                 </p>
               )}
@@ -496,7 +499,7 @@ const ProductCarousel = ({
               {/* View all */}
               <Link
                 to={shopLink}
-                className="hidden sm:inline-flex items-center gap-2 border border-black/15 px-5 py-2.5 text-[10px] tracking-[0.3em] uppercase text-[#111] hover:bg-[#111] hover:text-white hover:border-[#111] transition-all duration-200"
+                className="hidden sm:inline-flex items-center gap-2 border border-black/15 px-5 py-2.5 text-label tracking-[0.12em] uppercase text-[#111] hover:bg-[#111] hover:text-white hover:border-[#111] transition-all duration-200"
               >
                 View all
                 <IconArrow />
@@ -534,7 +537,7 @@ const ProductCarousel = ({
                     </span>
                   </div>
                   <p
-                    className="text-[10px] tracking-[0.35em] uppercase text-black/40 group-hover:text-[#111] transition-colors text-center"
+                    className="text-label tracking-[0.12em] uppercase text-black/70 group-hover:text-[#111] transition-colors text-center"
                     style={clash}
                   >
                     View all {title}
@@ -577,7 +580,7 @@ const ProductCarousel = ({
           <div className="flex sm:hidden justify-center mt-6 px-5">
             <Link
               to={shopLink}
-              className="w-full flex items-center justify-center gap-2 border border-black/15 py-3.5 text-[10px] tracking-[0.32em] uppercase text-[#111] hover:bg-[#111] hover:text-white transition-all"
+              className="w-full flex items-center justify-center gap-2 border border-black/15 py-3.5 text-label tracking-[0.12em] uppercase text-[#111] hover:bg-[#111] hover:text-white transition-all"
             >
               View all {title}
               <IconArrow />

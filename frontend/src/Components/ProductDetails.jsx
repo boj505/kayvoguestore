@@ -101,7 +101,7 @@ const ProductDetails = () => {
         <div className='mt-6 flex justify-center'>
           <button
             onClick={() => setVisibleCount(productdata.length)}
-            className='rounded-full border border-black px-6 py-3 text-sm uppercase tracking-[0.25em] font-[clash_display] text-black transition hover:bg-black hover:text-white'
+            className='rounded-full border border-black px-6 py-3 text-sm uppercase tracking-[0.12em] font-[clash_display] text-black transition hover:bg-black hover:text-white'
           >
             Load more
           </button>

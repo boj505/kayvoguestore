@@ -1,3 +1,4 @@
+import { colorImage } from '../utils/variants'
 import { useRef, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Close } from '@mui/icons-material'
@@ -9,7 +10,7 @@ export default function QuickViewModal({ product, onClose }) {
   const [color, setColor] = useState(product.previewIndex || 0)
   const [size, setSize] = useState('')
   const colors = colorsOf(product)
-  const image = product.images?.[0]?.src || product.image || '/logo.png'
+  const image = colorImage(product, colors[color]) || product.images?.[0]?.src || product.image || '/logo.png'
   useEffect(() => {
     const element = dialog.current
     element.showModal()
@@ -29,7 +30,7 @@ export default function QuickViewModal({ product, onClose }) {
         <p className="mt-2">₦{Number(product.price).toLocaleString('en-NG')}</p>
         <p className="text-sm leading-relaxed text-stone-600 my-5">{product.description?.replace(/<[^>]+>/g,'')}</p>
         <Swatches product={product} selected={color} onChange={setColor}/>
-        {color > 0 && <p className="text-xs mt-2 pl-2 border-l-8" style={{borderColor:swatches[colors[color]]}}>Photo shows {colors[0]}.</p>}
+        {color > 0 && <p className="text-xs mt-2 pl-2 border-l-8" style={{borderColor:swatches[colors[color]]}}>AI color preview. Original color is {colors[0]}.</p>}
         <div className="flex gap-2 my-4">{sizesOf(product).map(s => <button key={s} aria-pressed={size===s} onClick={()=>setSize(s)}
           className="border border-stone-300 size-10 text-sm aria-pressed:bg-black aria-pressed:text-white cursor-pointer">{s}</button>)}</div>
         {product.stock_status === 'outofstock' && <p className="text-sm text-[#792632] mb-3">Out of stock</p>}

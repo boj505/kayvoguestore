@@ -172,10 +172,10 @@ const ScrollPopup = () => {
                     display: 'flex', alignItems: 'center', gap: 6,
                   }}
                 >
-                  <LocalOfferOutlined style={{ fontSize: 11, color: '#fff', opacity: 0.6 }} />
+                  <LocalOfferOutlined style={{ fontSize: '0.8125rem', color: '#fff', opacity: 0.6 }} />
                   <span
                     style={{
-                      color: '#fff', fontSize: 9, letterSpacing: '0.2em',
+                      color: '#fff', fontSize: '0.8125rem', letterSpacing: '0.12em',
                       textTransform: 'uppercase',
                       fontFamily: '"clash_display", sans-serif',
                     }}
@@ -205,7 +205,7 @@ const ScrollPopup = () => {
                   variants={lineVariant}
                   style={{
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 9, letterSpacing: '0.25em',
+                    fontSize: '0.8125rem', letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     color: '#0a0a0a', opacity: 0.35,
                     margin: '0 0 1.1rem',
@@ -245,7 +245,7 @@ const ScrollPopup = () => {
                   variants={lineVariant}
                   style={{
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 10.5, letterSpacing: '0.06em',
+                    fontSize: '0.8125rem', letterSpacing: '0.06em',
                     color: '#0a0a0a', opacity: 0.45,
                     lineHeight: 1.8,
                     margin: '0 0 2rem',
@@ -290,7 +290,7 @@ const ScrollPopup = () => {
                               outline: 'none',
                               background: 'transparent',
                               fontFamily: '"clash_display", sans-serif',
-                              fontSize: 11,
+                              fontSize: '0.8125rem',
                               letterSpacing: '0.06em',
                               color: '#0a0a0a',
                             }}
@@ -315,7 +315,7 @@ const ScrollPopup = () => {
                             <span
                               style={{
                                 fontFamily: '"clash_display", sans-serif',
-                                fontSize: 9, letterSpacing: '0.2em',
+                                fontSize: '0.8125rem', letterSpacing: '0.12em',
                                 textTransform: 'uppercase',
                                 color: '#fff',
                                 whiteSpace: 'nowrap',
@@ -336,7 +336,7 @@ const ScrollPopup = () => {
                               exit={{ opacity: 0 }}
                               style={{
                                 fontFamily: '"clash_display", sans-serif',
-                                fontSize: 9, letterSpacing: '0.14em',
+                                fontSize: '0.8125rem', letterSpacing: '0.14em',
                                 textTransform: 'uppercase',
                                 color: '#c8472b',
                                 marginTop: 8,
@@ -373,7 +373,7 @@ const ScrollPopup = () => {
                         <p
                           style={{
                             fontFamily: '"clash_display", sans-serif',
-                            fontSize: 9, letterSpacing: '0.16em',
+                            fontSize: '0.8125rem', letterSpacing: '0.16em',
                             textTransform: 'uppercase',
                             color: '#2a7a4b', opacity: 0.7,
                             margin: 0,
@@ -395,7 +395,7 @@ const ScrollPopup = () => {
                       marginTop: '1.25rem',
                       background: 'none', border: 'none', cursor: 'pointer',
                       fontFamily: '"clash_display", sans-serif',
-                      fontSize: 9, letterSpacing: '0.18em',
+                      fontSize: '0.8125rem', letterSpacing: '0.18em',
                       textTransform: 'uppercase',
                       color: '#0a0a0a', opacity: 0.3,
                       padding: 0, textAlign: 'left',
@@ -414,7 +414,7 @@ const ScrollPopup = () => {
                   style={{
                     marginTop: '2rem',
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 8.5, letterSpacing: '0.12em',
+                    fontSize: '0.8125rem', letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     color: '#0a0a0a', opacity: 0.2,
                     paddingTop: '1.2rem',

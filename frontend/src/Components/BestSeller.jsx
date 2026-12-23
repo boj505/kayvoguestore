@@ -1,3 +1,5 @@
+import { useCatalog } from '../api/Woocommerce'
+import { colorImage } from '../utils/variants'
 import { swatches, productPath } from '../utils/variants'
 import photohd14 from '../assets/hd14.jpg'
 import { fetchProducts } from '../api/Woocommerce'
@@ -37,7 +39,7 @@ const Stars = ({ rating }) => (
       <StarOutlined
         key={s}
         style={{
-          fontSize: 11,
+          fontSize: '0.8125rem',
           color: s <= Math.round(rating) ? '#0a0a0a' : 'transparent',
           WebkitTextStroke: s <= Math.round(rating) ? 'none' : '1px rgba(10,10,10,0.25)',
         }}
@@ -50,6 +52,7 @@ const Stars = ({ rating }) => (
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────
 export default function ProductHighlight() {
+  const catalog = useCatalog()
   const [pick, setPick] = useState(null)
   useEffect(() => {
     let active = true
@@ -61,7 +64,7 @@ export default function ProductHighlight() {
         choices.find(p => p.slug === 'washed-charcoal-hoodie') || choices[0])
     }).catch(() => { if (active) setPick(null) })
     return () => { active = false }
-  }, [])
+  }, [catalog])
   if (!pick) return <section aria-label="Staff pick" className="py-12 text-center">
     <Link to="/shop" className="inline-block"><img className="max-h-96 mx-auto mb-4" src={photohd14} alt="Hoodie lookbook" />Explore the collection →</Link>
   </section>
@@ -126,7 +129,7 @@ function Spotlight({ pick }) {
         <span
           style={{
             fontFamily: '"clash_display", sans-serif',
-            fontSize: 9, letterSpacing: '0.28em',
+            fontSize: '0.8125rem', letterSpacing: '0.12em',
             textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.35,
           }}
         >
@@ -137,7 +140,7 @@ function Spotlight({ pick }) {
           to="/shop"
           style={{
             fontFamily: '"clash_display", sans-serif',
-            fontSize: 9, letterSpacing: '0.2em',
+            fontSize: '0.8125rem', letterSpacing: '0.12em',
             textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.35,
             textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5,
             transition: 'opacity 0.2s',
@@ -145,7 +148,7 @@ function Spotlight({ pick }) {
           onMouseEnter={e => e.currentTarget.style.opacity = '0.8'}
           onMouseLeave={e => e.currentTarget.style.opacity = '0.35'}
         >
-          View all <ArrowForwardOutlined style={{ fontSize: 11 }} />
+          View all <ArrowForwardOutlined style={{ fontSize: '0.8125rem' }} />
         </Link>
       </motion.div>
 
@@ -181,7 +184,7 @@ function Spotlight({ pick }) {
                   position: 'absolute', top: '1.2rem', left: '1.2rem', zIndex: 2,
                   background: '#0a0a0a',
                   fontFamily: '"clash_display", sans-serif',
-                  fontSize: 8, letterSpacing: '0.2em', textTransform: 'uppercase',
+                  fontSize: '0.8125rem', letterSpacing: '0.12em', textTransform: 'uppercase',
                   color: '#fff', padding: '5px 10px',
                 }}
               >
@@ -211,7 +214,7 @@ function Spotlight({ pick }) {
             <Link to={productPath(pick,activeColor?.name) + (activeSize ? (activeColor ? '&' : '?') + 'size=' + encodeURIComponent(activeSize) : '')} aria-label={`View ${PRODUCT.name}`}>
               <div style={{ position: 'relative', aspectRatio: '4/5', overflow: 'hidden' }}>
                 <img
-                  src={PRODUCT.images.primary}
+                  src={colorImage(pick, activeColor?.name) || PRODUCT.images.primary}
                   alt={`${PRODUCT.name} — primary view`}
                   loading="eager"
                   style={{
@@ -224,7 +227,7 @@ function Spotlight({ pick }) {
                   }}
                 />
                 <img
-                  src={PRODUCT.images.secondary}
+                  src={colorImage(pick, activeColor?.name) || PRODUCT.images.secondary}
                   alt={`${PRODUCT.name} — alternate view`}
                   loading="lazy"
                   aria-hidden="true"
@@ -288,7 +291,7 @@ function Spotlight({ pick }) {
             <span
               style={{
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 9, letterSpacing: '0.24em',
+                fontSize: '0.8125rem', letterSpacing: '0.12em',
                 textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.35,
               }}
             >
@@ -299,7 +302,7 @@ function Spotlight({ pick }) {
               <span
                 style={{
                   fontFamily: '"clash_display", sans-serif',
-                  fontSize: 9, letterSpacing: '0.1em',
+                  fontSize: '0.8125rem', letterSpacing: '0.1em',
                   color: '#0a0a0a', opacity: 0.35,
                 }}
               >
@@ -331,8 +334,8 @@ function Spotlight({ pick }) {
             animate={inView ? 'visible' : 'hidden'}
             style={{
               fontFamily: '"clash_display", sans-serif',
-              fontSize: 10, letterSpacing: '0.08em',
-              color: '#0a0a0a', opacity: 0.4,
+              fontSize: '0.8125rem', letterSpacing: '0.08em',
+              color: '#0a0a0a', opacity: 0.75,
               margin: '0 0 1.6rem',
             }}
           >
@@ -358,7 +361,7 @@ function Spotlight({ pick }) {
               <span
                 style={{
                   fontFamily: '"Cormorant Garamond", serif',
-                  fontSize: '1.2rem', color: '#0a0a0a', opacity: 0.3,
+                  fontSize: '1.2rem', color: '#0a0a0a', opacity: 0.75,
                   textDecoration: 'line-through',
                 }}
               >
@@ -369,7 +372,7 @@ function Spotlight({ pick }) {
               <span
                 style={{
                   fontFamily: '"clash_display", sans-serif',
-                  fontSize: 8.5, letterSpacing: '0.18em',
+                  fontSize: '0.8125rem', letterSpacing: '0.18em',
                   textTransform: 'uppercase', color: '#2a7a4b',
                   border: '1px solid rgba(42,122,75,0.3)',
                   padding: '3px 8px',
@@ -398,12 +401,12 @@ function Spotlight({ pick }) {
             <p
               style={{
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 9, letterSpacing: '0.2em',
-                textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.4,
+                fontSize: '0.8125rem', letterSpacing: '0.12em',
+                textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.75,
                 marginBottom: '0.75rem',
               }}
             >
-              Colour — <span style={{ opacity: 0.9 }}>{activeColor.name}{activeColor.name !== PRODUCT.colors[0].name && ' · Preview'}</span>
+              Colour — <span style={{ opacity: 0.9 }}>{activeColor.name}{activeColor.name !== PRODUCT.colors[0].name && ' · AI preview'}</span>
             </p>
             <div style={{ display: 'flex', gap: 10 }} role="radiogroup" aria-label="Select colour">
               {PRODUCT.colors.map((c) => (
@@ -451,8 +454,8 @@ function Spotlight({ pick }) {
               <p
                 style={{
                   fontFamily: '"clash_display", sans-serif',
-                  fontSize: 9, letterSpacing: '0.2em',
-                  textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.4, margin: 0,
+                  fontSize: '0.8125rem', letterSpacing: '0.12em',
+                  textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.75, margin: 0,
                 }}
               >
                 Size {activeSize && `— ${activeSize}`}
@@ -473,7 +476,7 @@ function Spotlight({ pick }) {
                   style={{
                     width: 44, height: 44,
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 10, letterSpacing: '0.1em',
+                    fontSize: '0.8125rem', letterSpacing: '0.1em',
                     textTransform: 'uppercase',
                     background: activeSize === s ? '#0a0a0a' : 'transparent',
                     color: activeSize === s ? '#fff' : 'rgba(10,10,10,0.55)',
@@ -494,7 +497,7 @@ function Spotlight({ pick }) {
               <p
                 style={{
                   fontFamily: '"clash_display", sans-serif',
-                  fontSize: 9, letterSpacing: '0.14em',
+                  fontSize: '0.8125rem', letterSpacing: '0.14em',
                   textTransform: 'uppercase', color: '#c8472b',
                   marginTop: 8,
                 }}
@@ -528,7 +531,7 @@ function Spotlight({ pick }) {
               <span
                 style={{
                   fontFamily: '"clash_display", sans-serif',
-                  fontSize: 10.5, letterSpacing: '0.22em',
+                  fontSize: '0.8125rem', letterSpacing: '0.12em',
                   textTransform: 'uppercase', color: '#fff',
                 }}
               >
@@ -547,7 +550,7 @@ function Spotlight({ pick }) {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 textDecoration: 'none',
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 10, letterSpacing: '0.2em',
+                fontSize: '0.8125rem', letterSpacing: '0.12em',
                 textTransform: 'uppercase', color: 'rgba(10,10,10,0.55)',
                 transition: 'border-color 0.2s, color 0.2s',
               }}
@@ -568,8 +571,8 @@ function Spotlight({ pick }) {
             <p
               style={{
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 9, letterSpacing: '0.2em',
-                textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.3,
+                fontSize: '0.8125rem', letterSpacing: '0.12em',
+                textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.75,
                 marginBottom: '0.65rem',
               }}
             >
@@ -581,7 +584,7 @@ function Spotlight({ pick }) {
                   key={d}
                   style={{
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 9, letterSpacing: '0.12em',
+                    fontSize: '0.8125rem', letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     color: 'rgba(10,10,10,0.5)',
                     border: '1px solid rgba(10,10,10,0.1)',
@@ -608,7 +611,7 @@ function Spotlight({ pick }) {
             <p
               style={{
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 10.5, letterSpacing: '0.05em',
+                fontSize: '0.8125rem', letterSpacing: '0.05em',
                 lineHeight: 1.9, color: '#0a0a0a', opacity: 0.45,
                 margin: 0,
               }}
@@ -637,7 +640,7 @@ function Spotlight({ pick }) {
                 <p
                   style={{
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 9, letterSpacing: '0.18em',
+                    fontSize: '0.8125rem', letterSpacing: '0.18em',
                     textTransform: 'uppercase', color: '#0a0a0a',
                     margin: '0 0 3px',
                   }}
@@ -647,8 +650,8 @@ function Spotlight({ pick }) {
                 <p
                   style={{
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 8.5, letterSpacing: '0.1em',
-                    color: '#0a0a0a', opacity: 0.3,
+                    fontSize: '0.8125rem', letterSpacing: '0.1em',
+                    color: '#0a0a0a', opacity: 0.75,
                     margin: 0, textTransform: 'none',
                   }}
                 >

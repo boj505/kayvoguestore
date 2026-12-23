@@ -1,3 +1,4 @@
+import { useCatalog } from '../api/Woocommerce'
 import { colorsOf, sizesOf } from '../utils/variants'
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -31,6 +32,7 @@ const shuffleArray = (array) => {
 }
 
 export default function Shop() {
+  const catalog = useCatalog()
   const location = useLocation()
   const [products, setProducts]           = useState([])
   const [page, setPage]                   = useState(1)
@@ -111,8 +113,11 @@ export default function Shop() {
             allData = allData.concat(data)
             if (data.length < PAGE_SIZE) break // Stop if less than full page
           }
-          const shuffled = shuffleArray(allData)
-          setProducts(shuffled)
+          setProducts(previous => {
+            if (!previous[0]?.preview) return shuffleArray(allData)
+            const order = new Map(previous.map((p,i) => [p.id,i]))
+            return allData.sort((a,b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity))
+          })
           setHasMore(false)
           setPage(1) // No pagination for random
         } else {
@@ -131,7 +136,7 @@ export default function Shop() {
     }
 
     resetAndFetch()
-  }, [params, sort])
+  }, [catalog, params, sort])
 
   // ── infinite scroll ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -196,7 +201,7 @@ export default function Shop() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8">
             <div>
               <p
-                className="text-[9px] uppercase tracking-[0.5em] text-[#9a9590] mb-5"
+                className="text-label uppercase tracking-[0.5em] text-[#9a9590] mb-5"
               >
                 KayVogue / Thrift
               </p>
@@ -207,7 +212,7 @@ export default function Shop() {
                 The Edit.
               </h1>
             </div>
-            <p className="max-w-[280px] text-[11px] leading-[1.9] text-[#9a9590] uppercase tracking-[0.15em] sm:text-right">
+            <p className="max-w-[280px] text-label leading-[1.9] text-[#9a9590] uppercase tracking-[0.15em] sm:text-right">
               Curated essentials for <br />the considered wardrobe
             </p>
           </div>
@@ -223,7 +228,7 @@ export default function Shop() {
           {/* Main bar */}
           <div className="flex items-center justify-between h-14">
             {/* Left: Item count */}
-            <span className="text-[10px] uppercase tracking-[0.3em] text-[#aaa]">
+            <span className="text-label uppercase tracking-[0.12em] text-[#605a55]">
               {loading ? '—' : `${filtered.length} pieces`}
             </span>
 
@@ -232,7 +237,7 @@ export default function Shop() {
               {/* Search toggle */}
               <button
                 onClick={() => setSearchOpen(v => !v)}
-                className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-[#111] hover:text-[#888] transition-colors"
+                className="flex items-center gap-1.5 text-label uppercase tracking-[0.12em] text-[#111] hover:text-[#605a55] transition-colors"
               >
                 {searchOpen
                   ? <CloseOutlined style={{ fontSize: 14 }} />
@@ -245,11 +250,11 @@ export default function Shop() {
 
               {/* Sort */}
               <div className="flex items-center gap-2">
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#aaa] hidden sm:inline">Sort</span>
+                <span className="text-label uppercase tracking-[0.12em] text-[#605a55] hidden sm:inline">Sort</span>
                 <select
                   value={sort}
                   onChange={e => setSort(e.target.value)}
-                  className="bg-transparent text-[10px] uppercase tracking-[0.25em] outline-none cursor-pointer text-[#111]"
+                  className="bg-transparent text-label uppercase tracking-[0.12em] outline-none cursor-pointer text-[#111]"
                 >
                   {SORT_OPTIONS.map(o => (
                     <option key={o.value} value={o.value}>{o.label}</option>
@@ -263,12 +268,12 @@ export default function Shop() {
               {/* Filter */}
               <button
                 onClick={() => setFiltersOpen(true)}
-                className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] hover:text-[#888] transition-colors"
+                className="flex items-center gap-1.5 text-label uppercase tracking-[0.12em] hover:text-[#605a55] transition-colors"
               >
                 <TuneOutlined style={{ fontSize: 14 }} />
                 <span>Filter</span>
                 {activeFiltersCount > 0 && (
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#111] text-[8px] text-white">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#111] text-label text-white">
                     {activeFiltersCount}
                   </span>
                 )}
@@ -282,16 +287,16 @@ export default function Shop() {
             style={{ maxHeight: searchOpen ? '60px' : '0px' }}
           >
             <div className="flex items-center gap-3 border-t border-[#e8e5e0] py-3">
-              <SearchOutlined style={{ fontSize: 14, color: '#aaa' }} />
+              <SearchOutlined style={{ fontSize: 14, color: '#605a55' }} />
               <input
                 ref={searchRef}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Search the collection…"
-                className="flex-1 bg-transparent text-[11px] uppercase tracking-[0.25em] outline-none placeholder:text-[#ccc] text-[#111]"
+                className="flex-1 bg-transparent text-label uppercase tracking-[0.12em] outline-none placeholder:text-[#ccc] text-[#111]"
               />
               {searchTerm && (
-                <button onClick={() => setSearchTerm('')} className="text-[#aaa] hover:text-[#111]">
+                <button onClick={() => setSearchTerm('')} className="text-[#605a55] hover:text-[#111]">
                   <CloseOutlined style={{ fontSize: 14 }} />
                 </button>
               )}
@@ -350,7 +355,7 @@ export default function Shop() {
           {!loading && !hasMore && filtered.length > 0 && (
             <div className="flex flex-col items-center gap-2">
               <div className="h-px w-16 bg-[#ddd]" />
-              <span className="text-[9px] uppercase tracking-[0.4em] text-[#bbb]">
+              <span className="text-label uppercase tracking-[0.12em] text-[#605a55]">
                 {filtered.length} items shown
               </span>
             </div>
@@ -392,10 +397,10 @@ function ActivePill({ label, onRemove }) {
   return (
     <button
       onClick={onRemove}
-      className="flex items-center gap-1.5 border border-[#111] px-3 py-1 text-[9px] uppercase tracking-[0.25em] text-[#111] hover:bg-[#111] hover:text-white transition-colors duration-200"
+      className="flex items-center gap-1.5 border border-[#111] px-3 py-1 text-label uppercase tracking-[0.12em] text-[#111] hover:bg-[#111] hover:text-white transition-colors duration-200"
     >
       {label}
-      <CloseOutlined style={{ fontSize: 10 }} />
+      <CloseOutlined style={{ fontSize: '0.8125rem' }} />
     </button>
   )
 }
@@ -424,7 +429,7 @@ function EmptyState() {
       >
         Nothing found.
       </p>
-      <p className="text-[9px] uppercase tracking-[0.35em] text-[#bbb]">
+      <p className="text-label uppercase tracking-[0.12em] text-[#605a55]">
         Try adjusting your filters
       </p>
     </div>

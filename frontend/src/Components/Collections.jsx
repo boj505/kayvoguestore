@@ -118,7 +118,7 @@ export default function About() {
               <span
                 style={{
                   fontFamily: '"clash_display", sans-serif',
-                  fontSize: 8, letterSpacing: '0.18em',
+                  fontSize: '0.8125rem', letterSpacing: '0.18em',
                   textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.4,
                 }}
               >
@@ -175,7 +175,7 @@ export default function About() {
             <span
               style={{
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 10, letterSpacing: '0.12em',
+                fontSize: '0.8125rem', letterSpacing: '0.12em',
                 color: '#fff', opacity: 0.6,
               }}
             >
@@ -194,7 +194,7 @@ export default function About() {
             animate={inView ? 'visible' : 'hidden'}
             style={{
               fontFamily: '"clash_display", sans-serif',
-              fontSize: 9, letterSpacing: '0.28em',
+              fontSize: '0.8125rem', letterSpacing: '0.12em',
               textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.35,
               margin: '0 0 1.1rem',
             }}
@@ -233,7 +233,7 @@ export default function About() {
             animate={inView ? 'visible' : 'hidden'}
             style={{
               fontFamily: '"clash_display", sans-serif',
-              fontSize: 11, letterSpacing: '0.04em',
+              fontSize: '0.8125rem', letterSpacing: '0.04em',
               lineHeight: 1.9, color: '#0a0a0a', opacity: 0.5,
               margin: '0 0 1rem',
             }}
@@ -249,7 +249,7 @@ export default function About() {
             animate={inView ? 'visible' : 'hidden'}
             style={{
               fontFamily: '"clash_display", sans-serif',
-              fontSize: 11, letterSpacing: '0.04em',
+              fontSize: '0.8125rem', letterSpacing: '0.04em',
               lineHeight: 1.9, color: '#0a0a0a', opacity: 0.4,
               margin: '0 0 2.2rem',
             }}
@@ -287,7 +287,7 @@ export default function About() {
                 <span
                   style={{
                     fontFamily: '"clash_display", sans-serif',
-                    fontSize: 8.5, letterSpacing: '0.14em',
+                    fontSize: '0.8125rem', letterSpacing: '0.14em',
                     textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.3,
                     lineHeight: 1.4,
                   }}
@@ -315,7 +315,7 @@ export default function About() {
                 display: 'inline-flex', alignItems: 'center', gap: 8,
                 textDecoration: 'none',
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 10, letterSpacing: '0.22em',
+                fontSize: '0.8125rem', letterSpacing: '0.12em',
                 textTransform: 'uppercase', color: '#fff',
                 transition: 'background 0.25s',
                 flexShrink: 0,
@@ -332,7 +332,7 @@ export default function About() {
               aria-label="Read our full story"
               style={{
                 fontFamily: '"clash_display", sans-serif',
-                fontSize: 9, letterSpacing: '0.2em',
+                fontSize: '0.8125rem', letterSpacing: '0.12em',
                 textTransform: 'uppercase', color: '#0a0a0a', opacity: 0.4,
                 textDecoration: 'none',
                 borderBottom: '1px solid rgba(10,10,10,0.2)',

@@ -135,7 +135,7 @@ const OrderConfirmation = () => {
         <style>{css}</style>
         <div className="min-h-screen bg-[#f9f8f6]  flex items-center justify-center px-6">
           <div className="anim-fade-up text-center max-w-sm">
-            <p className="text-[10px] uppercase tracking-[0.4em] text-gray-400 mb-6">Nothing here</p>
+            <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-6">Nothing here</p>
             <h1 style={{ fontFamily: 'Cormorant Garamond, serif' }} className="text-5xl font-semibold text-[#111] mb-4 leading-tight">
               No order found
             </h1>
@@ -144,7 +144,7 @@ const OrderConfirmation = () => {
             </p>
             <button
               onClick={() => navigate('/shop')}
-              className="inline-flex items-center gap-2 bg-[#111] text-white text-xs uppercase tracking-[0.3em] px-8 py-4 hover:bg-[#333] transition-colors duration-300"
+              className="inline-flex items-center gap-2 bg-[#111] text-white text-xs uppercase tracking-[0.12em] px-8 py-4 hover:bg-[#333] transition-colors duration-300"
             >
               Shop now
             </button>
@@ -167,7 +167,7 @@ const OrderConfirmation = () => {
 
         {/* ── Top confirmation banner ── */}
         <div className="bg-[#111] text-white px-4 py-3 text-center anim-scale-in">
-          <p className="text-[10px] uppercase tracking-[0.45em] text-white/60">
+          <p className="text-label uppercase tracking-[0.12em] text-white/85">
             Your order is confirmed · #{order.id}
           </p>
         </div>
@@ -179,7 +179,7 @@ const OrderConfirmation = () => {
             <div className="inline-flex mb-8">
               <CheckCircle />
             </div>
-            <p className="text-[10px] uppercase tracking-[0.5em] text-gray-400 mb-4">Thank you</p>
+            <p className="text-label uppercase tracking-[0.5em] text-gray-400 mb-4">Thank you</p>
             <h1
               style={{ fontFamily: 'Cormorant Garamond, serif' }}
               className="text-[clamp(2.8rem,6vw,5.5rem)] font-semibold leading-[1.08] tracking-tight text-[#111]"
@@ -206,7 +206,7 @@ const OrderConfirmation = () => {
                   { label: 'Status', value: 'Confirmed' },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-white px-5 py-5">
-                    <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-1.5">{label}</p>
+                    <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-1.5">{label}</p>
                     <p
                       className="text-sm font-medium text-[#111] truncate"
                       style={label === 'Status' ? { color: '#0d7a5f' } : {}}
@@ -222,7 +222,7 @@ const OrderConfirmation = () => {
                 <div className="px-6 pt-6 pb-4 border-b border-black/[0.06]">
                   <div className="flex items-center gap-2">
                     <PackageIcon />
-                    <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400">
+                    <p className="text-label uppercase tracking-[0.12em] text-gray-400">
                       {order.orderItems?.length} {order.orderItems?.length === 1 ? 'item' : 'items'}
                     </p>
                   </div>
@@ -270,7 +270,7 @@ const OrderConfirmation = () => {
               {/* Delivery address */}
               <div className="anim-fade-up delay-300 grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="bg-white border border-black/[0.07] px-6 py-6">
-                  <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-3">Delivery address</p>
+                  <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-3">Delivery address</p>
                   <p className="text-sm font-semibold text-[#111]">{user?.name || order.userEmail || 'Customer'}</p>
                   <p className="mt-1.5 text-xs text-gray-500 leading-6">
                     {order.shippingAddress?.street || 'No street specified'}<br />
@@ -279,7 +279,7 @@ const OrderConfirmation = () => {
                   </p>
                 </div>
                 <div className="bg-white border border-black/[0.07] px-6 py-6">
-                  <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-3">Payment</p>
+                  <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-3">Payment</p>
                   <p className="text-sm font-semibold text-[#111]">
                     {order.paymentMethod || order.payment_method_title || order.payment_method || 'OPay Transfer'}
                   </p>
@@ -295,7 +295,7 @@ const OrderConfirmation = () => {
 
               {/* Price breakdown */}
               <div className="bg-white border border-black/[0.07] px-6 py-7">
-                <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-6">Order summary</p>
+                <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-6">Order summary</p>
                 <div className="space-y-4">
                   <div className="flex justify-between text-xs text-gray-500">
                     <span>Subtotal</span>
@@ -308,7 +308,7 @@ const OrderConfirmation = () => {
                     </span>
                   </div>
                   <div className="pt-4 mt-2 border-t border-black/[0.07] flex justify-between items-baseline">
-                    <span className="text-[9px] uppercase tracking-[0.4em] text-gray-400">Total</span>
+                    <span className="text-label uppercase tracking-[0.12em] text-gray-400">Total</span>
                     <span
                       style={{ fontFamily: 'Cormorant Garamond, serif' }}
                       className="text-2xl font-semibold text-[#111]"
@@ -321,19 +321,19 @@ const OrderConfirmation = () => {
 
               {/* CTA block */}
               <div className="bg-[#111] px-6 py-8 text-white">
-                <p className="text-[9px] uppercase tracking-[0.45em] text-white/40 mb-3">Continue</p>
+                <p className="text-label uppercase tracking-[0.12em] text-white/85 mb-3">Continue</p>
                 <h3
                   style={{ fontFamily: 'Cormorant Garamond, serif' }}
                   className="text-2xl font-semibold leading-snug mb-2"
                 >
                   Discover more pieces
                 </h3>
-                <p className="text-xs text-white/55 leading-6 mb-7">
+                <p className="text-xs text-white/85 leading-6 mb-7">
                   Explore our latest arrivals — handpicked styles designed to last.
                 </p>
                 <button
                   onClick={() => navigate('/shop')}
-                  className="w-full bg-white text-[#111] text-[10px] uppercase tracking-[0.35em] py-4 hover:bg-[#f0efed] active:scale-[.98] transition-all duration-200"
+                  className="w-full bg-white text-[#111] text-label uppercase tracking-[0.12em] py-4 hover:bg-[#f0efed] active:scale-[.98] transition-all duration-200"
                 >
                   Continue shopping
                 </button>
@@ -341,7 +341,7 @@ const OrderConfirmation = () => {
 
               {/* Help */}
               <div className="bg-white border border-black/[0.07] px-6 py-6 text-center">
-                <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-2">Need help?</p>
+                <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-2">Need help?</p>
                 <p className="text-xs text-gray-500 leading-6">
                   Questions about your order?{' '}
                   <a
@@ -363,7 +363,7 @@ const OrderConfirmation = () => {
               { title: 'Premium quality', body: 'Every piece is crafted with care and quality assurance.' },
             ].map(({ title, body }) => (
               <div key={title} className="bg-white px-6 py-8 text-center">
-                <p className="text-[9px] uppercase tracking-[0.4em] text-gray-400 mb-2">{title}</p>
+                <p className="text-label uppercase tracking-[0.12em] text-gray-400 mb-2">{title}</p>
                 <p className="text-xs text-gray-500 leading-6">{body}</p>
               </div>
             ))}

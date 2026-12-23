@@ -264,7 +264,7 @@ const Register = () => {
           {/* Perks overlay */}
           <div className="absolute bottom-10 left-10 right-10">
             <div className="bg-white/90 backdrop-blur-sm px-7 py-6 space-y-4">
-              <p className="text-[9px] uppercase tracking-[0.5em] text-gray-400">Member benefits</p>
+              <p className="text-label uppercase tracking-[0.5em] text-gray-400">Member benefits</p>
               {[
                 'Exclusive early access to new arrivals',
                 'Order tracking & seamless returns',
@@ -285,14 +285,14 @@ const Register = () => {
 
             {/* Back link */}
             <div className="anim-fade-up mb-10">
-              <Link to="/" className="text-[9px] uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
+              <Link to="/" className="text-label uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
                 ← Back to shop
               </Link>
             </div>
 
             {/* Heading */}
             <div className="anim-fade-up delay-1 mb-9">
-              <p className="text-[9px] uppercase tracking-[0.5em] text-gray-400 mb-3">Create account</p>
+              <p className="text-label uppercase tracking-[0.5em] text-gray-400 mb-3">Create account</p>
               <h1
                 style={{ fontFamily: 'Cormorant Garamond, serif' }}
                 className="text-[clamp(2.4rem,5vw,3.5rem)] font-semibold leading-tight text-[#111]"
@@ -338,12 +338,12 @@ const Register = () => {
                         {pwChecks.map(({ label, pass }) => (
                           <div key={label} className="check-item">
                             <Check active={pass} />
-                            <span className="text-[9px] uppercase tracking-[0.25em] text-gray-400">{label}</span>
+                            <span className="text-label uppercase tracking-[0.12em] text-gray-400">{label}</span>
                           </div>
                         ))}
                       </div>
                       {strength.label && (
-                        <span className="text-[9px] uppercase tracking-[0.3em]" style={{ color: strength.color }}>
+                        <span className="text-label uppercase tracking-[0.12em]" style={{ color: strength.color }}>
                           {strength.label}
                         </span>
                       )}
@@ -373,7 +373,7 @@ const Register = () => {
                       )}
                     </div>
                   </div>
-                  <span className="text-[10px] text-gray-400 leading-5 group-hover:text-gray-600 transition-colors">
+                  <span className="text-label text-gray-400 leading-5 group-hover:text-gray-600 transition-colors">
                     I agree to the{' '}
                     <span className="text-[#111] underline underline-offset-2 cursor-pointer hover:no-underline">Terms of Service</span>
                     {' '}and{' '}
@@ -398,7 +398,7 @@ const Register = () => {
                       <circle cx="6" cy="6" r="5.5" stroke="#9ca3af" strokeWidth="1" />
                       <path d="M3.5 6l1.8 1.8 3.2-3.6" stroke="#9ca3af" strokeWidth="1" strokeLinecap="round" />
                     </svg>
-                    <span className="text-[9px] uppercase tracking-[0.3em] text-gray-400">{t}</span>
+                    <span className="text-label uppercase tracking-[0.12em] text-gray-400">{t}</span>
                   </div>
                 ))}
               </div>

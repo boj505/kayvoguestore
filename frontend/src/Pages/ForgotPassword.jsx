@@ -223,13 +223,13 @@ const ForgotPassword = () => {
 
             {/* Brand word-mark */}
             <div className="anim-fade-up mb-12">
-              <Link to="/" className="text-[9px] uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
+              <Link to="/" className="text-label uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
                 ← Back to shop
               </Link>
             </div>
 
             <div className="anim-fade-up delay-1 mb-10">
-              <p className="text-[9px] uppercase tracking-[0.5em] text-gray-400 mb-3">Reset password</p>
+              <p className="text-label uppercase tracking-[0.5em] text-gray-400 mb-3">Reset password</p>
               <h1
                 style={{ fontFamily: 'Cormorant Garamond, serif' }}
                 className="text-[clamp(2.4rem,5vw,3.5rem)] font-semibold leading-tight text-[#111]"
@@ -328,7 +328,7 @@ const ForgotPassword = () => {
                       <circle cx="6" cy="6" r="5.5" stroke="#9ca3af" strokeWidth="1" />
                       <path d="M3.5 6l1.8 1.8 3.2-3.6" stroke="#9ca3af" strokeWidth="1" strokeLinecap="round" />
                     </svg>
-                    <span className="text-[9px] uppercase tracking-[0.3em] text-gray-400">{t}</span>
+                    <span className="text-label uppercase tracking-[0.12em] text-gray-400">{t}</span>
                   </div>
                 ))}
               </div>
@@ -352,7 +352,7 @@ const ForgotPassword = () => {
               >
                 "Your security is our priority."
               </p>
-              <p className="mt-2 text-[9px] uppercase tracking-[0.4em] text-gray-400">Password Reset</p>
+              <p className="mt-2 text-label uppercase tracking-[0.12em] text-gray-400">Password Reset</p>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { colorImage } from '../utils/variants'
 import Swatches from './Swatches'
 import { colorsOf, productPath } from '../utils/variants'
 import { VisibilityOutlined } from '@mui/icons-material'
@@ -102,8 +103,8 @@ export default function ProductCard({
 
         <Link to={path} tabIndex={-1}>
           <img
-            src={src}
-            alt={product.name}
+            src={colorImage(product, colors[selected]) || src}
+            alt={[product.name, colors[selected]].filter(Boolean).join(' — ')}
             loading="lazy"
             onLoad={() => setImgLoaded(true)}
             onError={() => setSrc(fallbackImage)}
@@ -116,7 +117,7 @@ export default function ProductCard({
         {/* ── Badges ──────────────────────────────────────────────────────── */}
         {isOnSale && discountPct && (
           <span
-            className="absolute left-3 top-3 bg-[#111] px-2 py-0.5 text-[9px] uppercase tracking-[0.25em] text-white"
+            className="absolute left-3 top-3 bg-[#111] px-2 py-0.5 text-label uppercase tracking-[0.12em] text-white"
             style={{ fontFamily: 'Clash Display, sans-serif' }}
           >
             −{discountPct}%
@@ -126,18 +127,18 @@ export default function ProductCard({
         {/* ── Wishlist (top-right) ─────────────────────────────────────────── */}
         <button
           onClick={handleWishlist}
-          aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute right-3 top-3 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200"
+          title={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+          className="absolute right-2 top-2 bg-white/95 size-9 rounded-full hover:scale-105 transition-transform"
         >
           {wished
-            ? <FavoriteOutlined    style={{ fontSize: 17, color: '#111' }} />
-            : <FavoriteBorderOutlined style={{ fontSize: 17, color: '#111' }} />}
+            ? <FavoriteOutlined    style={{ fontSize: 21, color: '#111' }} />
+            : <FavoriteBorderOutlined style={{ fontSize: 21, color: '#111' }} />}
         </button>
 
-        {onQuickView && <button aria-label={'Quick view ' + product.name}
+        {onQuickView && <button title="Quick view" aria-label={'Quick view ' + product.name}
           onClick={() => onQuickView({...product, previewIndex: selected})}
-          className="absolute top-10 right-2 rounded-full bg-white/90 size-8 hover:bg-white cursor-pointer">
-          <VisibilityOutlined style={{fontSize:17}}/>
+          className="absolute top-[50px] right-2 rounded-full bg-white/90 size-9 hover:bg-white cursor-pointer">
+          <VisibilityOutlined style={{fontSize:20}}/>
         </button>}
         {product.stock_status === 'outofstock' ? (
           <span className="absolute bottom-3 left-3 bg-white/95 px-3 py-1 text-xs uppercase tracking-wider">Out of stock</span>
@@ -146,7 +147,7 @@ export default function ProductCard({
         <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
           <button
             onClick={handleCart}
-            className={`w-full py-3 text-[10px] uppercase tracking-[0.3em] transition-colors duration-200 flex items-center justify-center gap-2 ${
+            className={`w-full py-3 text-label uppercase tracking-[0.12em] transition-colors duration-200 flex items-center justify-center gap-2 ${
               added
                 ? 'bg-[#111] text-white'
                 : 'bg-white/95 backdrop-blur-sm text-[#111] hover:bg-[#111] hover:text-white'
@@ -160,7 +161,7 @@ export default function ProductCard({
               </>
             ) : (
               <>
-                <AddOutlined style={{ fontSize: 12 }} />
+                <AddOutlined style={{ fontSize: '0.8125rem' }} />
                 <span>{optionsLink(product) ? 'Select options' : 'Add to Bag'}</span>
               </>
             )}
@@ -183,7 +184,7 @@ export default function ProductCard({
 
         {/* Brand */}
         <p
-          className="text-[9px] uppercase tracking-[0.35em] text-[#aaa]"
+          className="text-label uppercase tracking-[0.12em] text-[#605a55]"
           style={{ fontFamily: 'Clash Display, sans-serif' }}
         >
           {brand}
@@ -192,7 +193,7 @@ export default function ProductCard({
         {/* Name */}
         <Link to={path} className="group/link">
           <h3
-            className="text-[15px] font-light leading-snug text-[#111] line-clamp-2 group-hover/link:text-[#555] transition-colors"
+            className="text-[18px] font-semibold leading-snug text-[#111] line-clamp-2 group-hover/link:text-[#555] transition-colors"
             style={{ fontFamily: 'Cormorant Garamond, serif' }}
           >
             {product.name}
@@ -202,14 +203,14 @@ export default function ProductCard({
         {/* Price row */}
         <div className="mt-0.5 flex items-baseline gap-2">
           <span
-            className="text-[13px] font-medium tracking-wide text-[#111]"
+            className="text-[15px] font-medium tracking-wide text-[#111]"
             style={{ fontFamily: 'Clash Display, sans-serif' }}
           >
             {fmt(product.price)}
           </span>
           {hasDiscount && (
             <span
-              className="text-[11px] text-[#bbb] line-through"
+              className="text-label text-[#605a55] line-through"
               style={{ fontFamily: 'Clash Display, sans-serif' }}
             >
               {fmt(product.regular_price)}

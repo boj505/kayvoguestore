@@ -1,3 +1,4 @@
+import { useCatalog } from '../api/Woocommerce'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -8,6 +9,7 @@ import {
   CloseOutlined,
   ArrowForwardOutlined,
   HomeOutlined,
+  StorefrontOutlined,
   MenuOutlined,
   KeyboardArrowDownOutlined,
 } from '@mui/icons-material'
@@ -116,9 +118,9 @@ const Badge = ({ count, red = false }) => {
   if (!count) return null
   return (
     <span
-      className={`absolute -top-[7px] -right-[7px] min-w-[16px] h-[16px] px-[3px] rounded-full
+      className={`absolute top-0 right-0 min-w-[16px] h-[16px] px-[3px] rounded-full
         flex items-center justify-center ${red ? 'bg-[#c8472b]' : 'bg-[#0a0a0a]'} text-white`}
-      style={{ ...clash, fontSize: 7, fontWeight: 700 }}
+      style={{ ...clash, fontSize: 10, fontWeight: 700 }}
     >
       {count > 9 ? '9+' : count}
     </span>
@@ -180,10 +182,10 @@ const ProductRail = ({ products, onClose }) => {
               <div className="w-full h-full bg-[#ede9e3]" />
             )}
           </div>
-          <p className="text-[11px] tracking-[0.06em] text-[#0a0a0a] truncate group-hover:opacity-50 transition-opacity" style={clash}>
+          <p className="text-label tracking-[0.06em] text-[#0a0a0a] truncate group-hover:opacity-50 transition-opacity" style={clash}>
             {p.name}
           </p>
-          <p className="text-[10px] tracking-[0.04em] text-black/40 mt-1" style={clash}>
+          <p className="text-label tracking-[0.04em] text-black/70 mt-1" style={clash}>
             {fmtPrice(p.price)}
           </p>
         </Link>
@@ -234,13 +236,13 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
           {/* ── Category grid ── */}
           <div className="mb-12">
             <div className="flex items-center justify-between mb-7">
-              <span className="text-[10px] tracking-[0.38em] uppercase text-black/35" style={clash}>
+              <span className="text-label tracking-[0.12em] uppercase text-black/70" style={clash}>
                 Shop by category
               </span>
               <Link
                 to="/shop"
                 onClick={onClose}
-                className="flex items-center gap-1.5 text-[10px] tracking-[0.22em] uppercase text-black/35 hover:text-black/70 transition-colors"
+                className="flex items-center gap-1.5 text-label tracking-[0.12em] uppercase text-black/70 hover:text-black/70 transition-colors"
                 style={clash}
               >
                 All categories <ArrowForwardOutlined style={{ fontSize: 13 }} />
@@ -266,16 +268,16 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-[9px] tracking-[0.14em] uppercase text-black/25 text-center px-2" style={clash}>
+                        <span className="text-label tracking-[0.14em] uppercase text-black/70 text-center px-2" style={clash}>
                           {cat.name}
                         </span>
                       </div>
                     )}
                   </div>
-                  <p className="text-[11.5px] tracking-[0.08em] text-[#0a0a0a] group-hover:opacity-45 transition-opacity leading-tight" style={clash}>
+                  <p className="text-label tracking-[0.08em] text-[#0a0a0a] group-hover:opacity-45 transition-opacity leading-tight" style={clash}>
                     {cat.name}
                   </p>
-                  <p className="text-[9.5px] tracking-[0.04em] text-black/32 mt-1" style={clash}>
+                  <p className="text-label tracking-[0.04em] text-black/70 mt-1" style={clash}>
                     {cat.count ?? 0} pieces
                   </p>
                 </Link>
@@ -290,13 +292,13 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
 
             <div className="min-w-0 overflow-hidden">
               <div className="flex items-center justify-between mb-5">
-                <span className="text-[10px] tracking-[0.38em] uppercase text-black/35" style={clash}>
+                <span className="text-label tracking-[0.12em] uppercase text-black/70" style={clash}>
                   Just dropped
                 </span>
                 <Link
                   to="/shop?orderby=date"
                   onClick={onClose}
-                  className="flex items-center gap-1 text-[10px] tracking-[0.22em] uppercase text-black/35 hover:text-black/70 transition-colors"
+                  className="flex items-center gap-1 text-label tracking-[0.12em] uppercase text-black/70 hover:text-black/70 transition-colors"
                   style={clash}
                 >
                   View all <ArrowForwardOutlined style={{ fontSize: 13 }} />
@@ -319,7 +321,7 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
             </div>
 
             <div className="flex-shrink-0">
-              <span className="block text-[10px] tracking-[0.38em] uppercase text-black/35 mb-5" style={clash}>
+              <span className="block text-label tracking-[0.12em] uppercase text-black/70 mb-5" style={clash}>
                 Discover
               </span>
 
@@ -331,29 +333,29 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
                     onClick={onClose}
                     className="flex items-center justify-between py-3.5 border-b border-black/[0.06] group"
                   >
-                    <span className="text-[12.5px] tracking-[0.1em] uppercase text-[#0a0a0a] group-hover:opacity-40 transition-opacity" style={clash}>
+                    <span className="text-label tracking-[0.1em] uppercase text-[#0a0a0a] group-hover:opacity-40 transition-opacity" style={clash}>
                       {link.label}
                     </span>
                     <ArrowForwardOutlined
                       style={{ fontSize: 13 }}
-                      className="text-black/20 group-hover:text-black/50 group-hover:translate-x-0.5 transition-all duration-200"
+                      className="text-black/70 group-hover:text-black/70 group-hover:translate-x-0.5 transition-all duration-200"
                     />
                   </Link>
                 ))}
               </div>
 
               <div className="bg-[#0a0a0a] px-5 py-7">
-                <span className="block text-[8.5px] tracking-[0.3em] uppercase text-white/30 mb-2" style={clash}>Every Friday</span>
+                <span className="block text-label tracking-[0.12em] uppercase text-white/85 mb-2" style={clash}>Every Friday</span>
                 <p className="text-white/90 leading-snug mb-5" style={{ ...cg, fontSize: '1.3rem' }}>
                   Fresh drops,<br />every week.
                 </p>
                 <Link
                   to="/shop?orderby=date"
                   onClick={onClose}
-                  className="flex items-center gap-1 text-[9px] tracking-[0.26em] uppercase text-white/45 hover:text-white/80 transition-colors"
+                  className="flex items-center gap-1 text-label tracking-[0.12em] uppercase text-white/85 hover:text-white/80 transition-colors"
                   style={clash}
                 >
-                  Shop now <ArrowForwardOutlined style={{ fontSize: 11 }} />
+                  Shop now <ArrowForwardOutlined style={{ fontSize: '0.8125rem' }} />
                 </Link>
               </div>
             </div>
@@ -362,12 +364,12 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
 
         {/* Bottom close strip */}
         <div className="flex-shrink-0 border-t border-black/[0.06] px-10 xl:px-16 py-4 flex items-center justify-between">
-          <p className="text-[9px] tracking-[0.22em] uppercase text-black/22" style={clash}>
+          <p className="text-label tracking-[0.12em] uppercase text-black/70" style={clash}>
             Move away or press Esc to close
           </p>
           <button
             onClick={onClose}
-            className="flex items-center gap-2 text-[9px] tracking-[0.22em] uppercase text-black/30 hover:text-black/65 transition-colors"
+            className="flex items-center gap-2 text-label tracking-[0.12em] uppercase text-black/70 hover:text-black/65 transition-colors"
             style={clash}
           >
             <CloseOutlined style={{ fontSize: 13 }} /> Close
@@ -426,11 +428,11 @@ const SearchOverlay = ({ onClose }) => {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search pieces, styles…"
-            className="w-full bg-transparent outline-none text-[#0a0a0a] placeholder:text-black/20"
+            className="w-full bg-transparent outline-none text-[#0a0a0a] placeholder:text-black/70"
             style={{ ...cg, fontSize: 'clamp(1.15rem, 2.5vw, 1.65rem)' }}
           />
         </form>
-        <button onClick={onClose} aria-label="Close search" className="text-black/28 hover:text-black/60 transition-colors p-1">
+        <button onClick={onClose} aria-label="Close search" className="text-black/70 hover:text-black/60 transition-colors p-1">
           <CloseOutlined style={{ fontSize: 20 }} />
         </button>
       </div>
@@ -439,10 +441,10 @@ const SearchOverlay = ({ onClose }) => {
         {recent.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[10.5px] tracking-[0.3em] uppercase text-black/30" style={clash}>Recent searches</span>
+              <span className="text-label tracking-[0.12em] uppercase text-black/70" style={clash}>Recent searches</span>
               <button
                 onClick={() => { try { localStorage.removeItem('recentSearches') } catch { /* Search remains usable without browser storage. */ } setRecent([]) }}
-                className="text-[10px] tracking-[0.18em] uppercase text-black/25 hover:text-black/55 transition-colors"
+                className="text-label tracking-[0.18em] uppercase text-black/70 hover:text-black/55 transition-colors"
                 style={clash}
               >
                 Clear all
@@ -453,7 +455,7 @@ const SearchOverlay = ({ onClose }) => {
                 <button
                   key={term}
                   onClick={() => doSearch(term)}
-                  className="h-9 px-4 border border-black/10 text-[11px] tracking-[0.1em] text-black/50 hover:border-black/35 hover:text-black/80 transition-all"
+                  className="h-9 px-4 border border-black/10 text-label tracking-[0.1em] text-black/70 hover:border-black/35 hover:text-black/80 transition-all"
                   style={clash}
                 >
                   {term}
@@ -463,13 +465,13 @@ const SearchOverlay = ({ onClose }) => {
           </div>
         )}
         <div>
-          <span className="block text-[10.5px] tracking-[0.3em] uppercase text-black/30 mb-4" style={clash}>Browse categories</span>
+          <span className="block text-label tracking-[0.12em] uppercase text-black/70 mb-4" style={clash}>Browse categories</span>
           <div className="flex flex-wrap gap-2">
             {QUICK_CATS.map(cat => (
               <button
                 key={cat}
                 onClick={() => doSearch(cat)}
-                className="h-10 px-5 bg-[#f5f3f0] text-[11px] tracking-[0.1em] text-black/55 hover:bg-[#0a0a0a] hover:text-white transition-all"
+                className="h-10 px-5 bg-[#f5f3f0] text-label tracking-[0.1em] text-black/55 hover:bg-[#0a0a0a] hover:text-white transition-all"
                 style={clash}
               >
                 {cat}
@@ -480,7 +482,7 @@ const SearchOverlay = ({ onClose }) => {
       </div>
 
       <div className="flex-shrink-0 px-5 sm:px-8 lg:px-14 pb-6 border-t border-black/[0.06] pt-4">
-        <span className="text-[9px] tracking-[0.18em] uppercase text-black/20" style={clash}>
+        <span className="text-label tracking-[0.18em] uppercase text-black/70" style={clash}>
           Press Enter to search · Esc to close
         </span>
       </div>
@@ -541,7 +543,7 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
           >
             KayVogue
           </Link>
-          <button onClick={onClose} aria-label="Close menu" className="text-black/30 hover:text-black/70 transition-colors p-1">
+          <button onClick={onClose} aria-label="Close menu" className="text-black/70 hover:text-black/70 transition-colors p-1">
             <CloseOutlined style={{ fontSize: 20 }} />
           </button>
         </div>
@@ -561,7 +563,7 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
               <Motion.span
                 animate={{ rotate: shopOpen ? 180 : 0 }}
                 transition={{ duration: 0.22 }}
-                className="text-black/30"
+                className="text-black/70"
               >
                 <KeyboardArrowDownOutlined style={{ fontSize: 22 }} />
               </Motion.span>
@@ -577,7 +579,7 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
                   className="overflow-hidden bg-[#f9f8f6]"
                 >
                   <div className="px-6 pt-3 pb-6">
-                    <p className="text-[9px] tracking-[0.38em] uppercase text-black/30 mb-3 mt-1" style={clash}>Discover</p>
+                    <p className="text-label tracking-[0.12em] uppercase text-black/70 mb-3 mt-1" style={clash}>Discover</p>
                     {DISCOVER.map(({ label, to }) => (
                       <button
                         key={label}
@@ -587,13 +589,13 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
                         <span className="text-[13px] tracking-[0.08em] uppercase text-[#111] group-hover:opacity-45 transition-opacity" style={clash}>
                           {label}
                         </span>
-                        <ArrowForwardOutlined style={{ fontSize: 14 }} className="text-black/20" />
+                        <ArrowForwardOutlined style={{ fontSize: 14 }} className="text-black/70" />
                       </button>
                     ))}
 
                     {categories.length > 0 && (
                       <>
-                        <p className="text-[9px] tracking-[0.38em] uppercase text-black/30 mb-4 mt-6" style={clash}>Categories</p>
+                        <p className="text-label tracking-[0.12em] uppercase text-black/70 mb-4 mt-6" style={clash}>Categories</p>
                         {/* Image cards grid — images fully visible on mobile */}
                         <div className="grid grid-cols-2 gap-3">
                           {categories.slice(0, 8).map((cat) => {
@@ -615,11 +617,11 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
                                 {/* Gradient for legible text over any image */}
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
                                 <div className="absolute bottom-0 left-0 right-0 px-3 pb-3 z-10">
-                                  <p className="text-[11.5px] tracking-[0.06em] uppercase text-white font-medium leading-tight text-left" style={clash}>
+                                  <p className="text-label tracking-[0.06em] uppercase text-white font-medium leading-tight text-left" style={clash}>
                                     {cat.name}
                                   </p>
                                   {cat.count != null && (
-                                    <p className="text-[9px] text-white/60 mt-0.5 text-left" style={clash}>
+                                    <p className="text-label text-white/85 mt-0.5 text-left" style={clash}>
                                       {cat.count} pieces
                                     </p>
                                   )}
@@ -631,7 +633,7 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
 
                         <button
                           onClick={() => go('/shop')}
-                          className="mt-4 w-full flex items-center justify-center gap-2 border border-black/12 py-3.5 text-[11.5px] tracking-[0.2em] uppercase text-black/50 hover:border-black/30 hover:text-[#111] transition-all"
+                          className="mt-4 w-full flex items-center justify-center gap-2 border border-black/12 py-3.5 text-label tracking-[0.12em] uppercase text-black/70 hover:border-black/30 hover:text-[#111] transition-all"
                           style={clash}
                         >
                           View all pieces
@@ -661,7 +663,7 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
                 <span className="text-[15px] tracking-[0.1em] uppercase text-[#111] group-hover:opacity-45 transition-opacity" style={clash}>
                   {label}
                 </span>
-                <ArrowForwardOutlined style={{ fontSize: 16 }} className="text-black/20" />
+                <ArrowForwardOutlined style={{ fontSize: 16 }} className="text-black/70" />
               </button>
             </Motion.div>
           ))}
@@ -679,12 +681,12 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
             onClick={() => go(isLoggedIn ? '/profile' : '/login')}
             className="w-full flex items-center justify-between bg-[#0a0a0a] px-5 py-4"
           >
-            <span className="text-[11.5px] tracking-[0.3em] uppercase text-white/70" style={clash}>
+            <span className="text-label tracking-[0.12em] uppercase text-white/70" style={clash}>
               {isLoggedIn ? 'My account' : 'Sign in / Register'}
             </span>
             <PersonOutlineOutlined style={{ fontSize: 18, color: 'rgba(255,255,255,0.45)' }} />
           </button>
-          <p className="text-[8.5px] tracking-[0.22em] uppercase text-black/20" style={clash}>© 2025 KayVogue</p>
+          <p className="text-label tracking-[0.12em] uppercase text-black/70" style={clash}>© 2025 KayVogue</p>
         </Motion.div>
       </Motion.div>
     </>
@@ -717,6 +719,7 @@ const NavMenu = () => {
 
   useLockScroll(openSearch || megaOpen || openMobileMenu || openCart)
 
+  const catalog = useCatalog()
   // ── Data ──────────────────────────────────────────────────────────
   useEffect(() => {
     let alive = true
@@ -731,7 +734,7 @@ const NavMenu = () => {
       })
       .catch(err => console.error('NavMenu data load:', err))
     return () => { alive = false }
-  }, [])
+  }, [catalog])
 
   // ── Route change ──────────────────────────────────────────────────
   useEffect(() => {
@@ -788,13 +791,13 @@ const NavMenu = () => {
     ? 'bg-white/96 backdrop-blur-2xl border-b border-black/[0.055] shadow-sm'
     : 'bg-white border-b border-black/[0.055]'
   const tx = 'text-[#111]'
-  const txMuted = 'text-black/75'
+  const txMuted = 'text-black/90'
 
   const isActive = (to) =>
     location.pathname === to || location.pathname.startsWith(to + '/')
 
   const linkCls = (to) =>
-    `text-[11.5px] tracking-[0.22em] uppercase transition-opacity duration-200 relative
+    `text-[13px] tracking-[0.09em] font-medium uppercase transition-opacity duration-200 relative
      after:absolute after:left-0 after:-bottom-0.5 after:h-px after:bg-current
      after:transition-[width] after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)]
      ${isActive(to)
@@ -815,7 +818,7 @@ const NavMenu = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.3 }}
-            className="text-[10.5px] sm:text-[11px] tracking-[0.28em] uppercase text-white/90 text-center px-4"
+            className="text-label sm:text-label tracking-[0.12em] uppercase text-white/90 text-center px-4"
             style={clash}
           >
             {ANNOUNCEMENTS[announcement]}
@@ -856,7 +859,7 @@ const NavMenu = () => {
           {/* Desktop nav — absolutely centred */}
           <nav
             aria-label="Main navigation"
-            className="hidden md:flex items-center gap-4 lg:gap-10 absolute left-1/2 -translate-x-1/2"
+            className="hidden md:flex items-center gap-3 lg:gap-8 absolute left-1/2 -translate-x-1/2"
           >
             {NAV_LINKS.map(link =>
               link.hasMega ? (
@@ -909,43 +912,31 @@ const NavMenu = () => {
           </nav>
 
           {/* Right icons */}
-          <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
-            <button
-              onClick={() => setOpenSearch(true)}
-              aria-label="Search (⌘K)"
-              className={`${tx} hidden md:flex opacity-55 hover:opacity-100 transition-opacity`}
-            >
-              <SearchOutlined style={{ fontSize: 21 }} />
-            </button>
-            <button
-              onClick={() => setOpenSearch(true)}
-              aria-label="Search"
-              className={`${tx} md:hidden opacity-65 hover:opacity-100 transition-opacity`}
-            >
-              <SearchOutlined style={{ fontSize: 22 }} />
-            </button>
+          <div className="flex items-center gap-0 lg:gap-1 flex-shrink-0">
+            <button onClick={() => setOpenSearch(true)} title="Search products" aria-label="Search products"
+              className="nav-action"><SearchOutlined /></button>
 
             <Link
               to="/wishlist"
-              aria-label={`Wishlist${wishlistCount ? ` — ${wishlistCount}` : ''}`}
-              className={`${tx} hidden md:flex opacity-55 hover:opacity-100 transition-opacity relative`}
+              title="Wishlist" aria-label={`Wishlist${wishlistCount ? ` — ${wishlistCount}` : ''}`}
+              className={`nav-action hidden md:flex relative`}
             >
-              <FavoriteBorderOutlined style={{ fontSize: 21 }} />
+              <FavoriteBorderOutlined style={{ fontSize: 23 }} />
               <Badge count={wishlistCount} red />
             </Link>
 
             <Link
               to={isLoggedIn ? '/profile' : '/login'}
-              aria-label="Account"
-              className={`${tx} hidden md:flex opacity-55 hover:opacity-100 transition-opacity`}
+              title={isLoggedIn ? 'My account' : 'Sign in'} aria-label={isLoggedIn ? 'My account' : 'Sign in'}
+              className={`nav-action hidden md:flex`}
             >
-              <PersonOutlineOutlined style={{ fontSize: 21 }} />
+              <PersonOutlineOutlined style={{ fontSize: 23 }} />
             </Link>
 
             <button
               onClick={() => setOpenCart(true)}
-              aria-label={`Bag${cartCount ? ` — ${cartCount}` : ''}`}
-              className={`${tx} opacity-65 hover:opacity-100 transition-opacity relative`}
+              title="Shopping bag" aria-label={`Bag${cartCount ? ` — ${cartCount}` : ''}`}
+              className={`nav-action relative`}
             >
               <ShoppingBagOutlined style={{ fontSize: 22 }} />
               <Badge count={cartCount} />
@@ -972,11 +963,11 @@ const NavMenu = () => {
         <div className="bg-white/96 backdrop-blur-2xl border-t border-black/[0.055]">
           <div className="grid grid-cols-5 h-[58px] max-w-sm mx-auto px-1">
             {[
-              { label: 'Home',   icon: <HomeOutlined style={{ fontSize: 21 }} />, to: '/',    onClick: null },
-              { label: 'Menu',   icon: <MenuOutlined style={{ fontSize: 21 }} />, to: null,   onClick: () => setOpenMobileMenu(true) },
+              { label: 'Home',   icon: <HomeOutlined style={{ fontSize: 23 }} />, to: '/',    onClick: null },
+              { label: 'Shop', icon: <StorefrontOutlined style={{ fontSize: 23 }} />, to: '/shop', onClick: null },
               {
                 label: isLoggedIn ? 'Account' : 'Sign in',
-                icon: <PersonOutlineOutlined style={{ fontSize: 21 }} />,
+                icon: <PersonOutlineOutlined style={{ fontSize: 23 }} />,
                 to: isLoggedIn ? '/profile' : '/login',
                 onClick: null,
               },
@@ -984,10 +975,10 @@ const NavMenu = () => {
                 label: 'Saved',
                 icon: (
                   <div className="relative inline-flex">
-                    <FavoriteBorderOutlined style={{ fontSize: 21 }} />
+                    <FavoriteBorderOutlined style={{ fontSize: 23 }} />
                     {wishlistCount > 0 && (
                       <span className="absolute -top-[6px] -right-[6px] min-w-[13px] h-[13px] px-[2px] rounded-full bg-[#c8472b] text-white flex items-center justify-center"
-                        style={{ ...clash, fontSize: 6, fontWeight: 700 }}>
+                        style={{ ...clash, fontSize: 10, fontWeight: 700 }}>
                         {wishlistCount > 9 ? '9+' : wishlistCount}
                       </span>
                     )}
@@ -999,10 +990,10 @@ const NavMenu = () => {
                 label: 'Bag',
                 icon: (
                   <div className="relative inline-flex">
-                    <ShoppingBagOutlined style={{ fontSize: 21 }} />
+                    <ShoppingBagOutlined style={{ fontSize: 23 }} />
                     {cartCount > 0 && (
                       <span className="absolute -top-[6px] -right-[6px] min-w-[13px] h-[13px] px-[2px] rounded-full bg-[#0a0a0a] text-white flex items-center justify-center"
-                        style={{ ...clash, fontSize: 6, fontWeight: 700 }}>
+                        style={{ ...clash, fontSize: 10, fontWeight: 700 }}>
                         {cartCount > 9 ? '9+' : cartCount}
                       </span>
                     )}
@@ -1017,15 +1008,15 @@ const NavMenu = () => {
               const base = 'flex flex-col items-center justify-center gap-[3px] transition-opacity duration-200'
               return onClick ? (
                 <button key={label} onClick={onClick} aria-label={label}
-                  className={`${base} opacity-35 hover:opacity-75`}>
+                  className={`${base} opacity-75 hover:opacity-75`}>
                   <span className="text-[#111]">{icon}</span>
-                  <span className="text-[7.5px] tracking-[0.12em] uppercase text-[#111]" style={clash}>{label}</span>
+                  <span className="text-label font-medium text-[#111]" style={clash}>{label}</span>
                 </button>
               ) : (
                 <Link key={label} to={to} aria-label={label}
-                  className={`${base} ${active ? 'opacity-100' : 'opacity-35'}`}>
+                  className={`${base} ${active ? 'opacity-100 border-t-2 border-[#792632]' : 'opacity-75'}`}>
                   <span className="text-[#111]">{icon}</span>
-                  <span className="text-[7.5px] tracking-[0.12em] uppercase text-[#111]" style={clash}>{label}</span>
+                  <span className="text-label font-medium text-[#111]" style={clash}>{label}</span>
                 </Link>
               )
             })}

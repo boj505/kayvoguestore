@@ -57,12 +57,12 @@ const StepIndicator = ({ current }) => (
         <div className="flex flex-col items-center gap-1.5">
           <div className={`
             w-7 h-7 rounded-full flex items-center justify-center
-            font-[clash_display] text-[10px] tracking-wider transition-all duration-300
+            font-[clash_display] text-label tracking-wider transition-all duration-300
             ${current > step.id
               ? 'bg-[#0a0a0a] text-white'
               : current === step.id
                 ? 'bg-[#0a0a0a] text-white ring-4 ring-black/10'
-                : 'bg-transparent text-black/30 border border-black/15'
+                : 'bg-transparent text-black/70 border border-black/15'
             }
           `}>
             {current > step.id
@@ -71,8 +71,8 @@ const StepIndicator = ({ current }) => (
             }
           </div>
           <span className={`
-            font-[clash_display] text-[8.5px] tracking-[0.18em] uppercase hidden sm:block
-            ${current === step.id ? 'text-[#0a0a0a]' : 'text-black/30'}
+            font-[clash_display] text-label tracking-[0.18em] uppercase hidden sm:block
+            ${current === step.id ? 'text-[#0a0a0a]' : 'text-black/70'}
           `}>
             {step.label}
           </span>
@@ -91,13 +91,13 @@ const StepIndicator = ({ current }) => (
 const Field = ({ label, error, children, half }) => (
   <div className={half ? '' : 'col-span-2'}>
     {label && (
-      <label className="block font-[clash_display] text-[9px] tracking-[0.18em] uppercase text-black/45 mb-1.5">
+      <label className="block font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70 mb-1.5">
         {label}
       </label>
     )}
     {children}
     {error && (
-      <p className="mt-1 font-[clash_display] text-[9px] tracking-[0.12em] uppercase text-red-500">
+      <p className="mt-1 font-[clash_display] text-label tracking-[0.12em] uppercase text-red-500">
         {error}
       </p>
     )}
@@ -106,10 +106,10 @@ const Field = ({ label, error, children, half }) => (
 
 const inputCls = `
   w-full h-11 px-3.5 bg-white border border-black/12
-  font-[clash_display] text-[11px] tracking-[0.04em] text-[#0a0a0a]
-  placeholder:text-black/25 placeholder:normal-case placeholder:tracking-normal
+  font-[clash_display] text-label tracking-[0.04em] text-[#0a0a0a]
+  placeholder:text-black/70 placeholder:normal-case placeholder:tracking-normal
   outline-none transition-all duration-200
-  focus:border-black/45 disabled:bg-[#f5f5f5] disabled:text-black/35
+  focus:border-black/45 disabled:bg-[#f5f5f5] disabled:text-black/70
   rounded-none
 `
 
@@ -126,10 +126,10 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
         className="w-full flex items-center justify-between p-5 lg:hidden"
       >
         <div className="flex items-center gap-2">
-          <span className="font-[clash_display] text-[12px] tracking-[0.2em] uppercase text-black/70">
+          <span className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70">
             Order summary
           </span>
-          <span className="font-[clash_display] text-[9px] tracking-[0.1em] text-black/35">
+          <span className="font-[clash_display] text-label tracking-[0.1em] text-black/70">
             ({cart.length} {cart.length === 1 ? 'item' : 'items'})
           </span>
         </div>
@@ -139,17 +139,17 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
           </span>
           <ChevronRightOutlined
             style={{ fontSize: 16 }}
-            className={`text-black/30 transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
+            className={`text-black/70 transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
           />
         </div>
       </button>
 
       {/* Desktop header */}
       <div className="hidden lg:flex items-center justify-between px-6 pt-6 pb-4 border-b border-black/6">
-        <span className="font-[clash_display] text-[9px] tracking-[0.22em] uppercase text-black/80">
+        <span className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/80">
           Your order
         </span>
-        <span className="font-[clash_display] text-[10px] tracking-[0.12em] uppercase text-black/80">
+        <span className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/80">
           {cart.length} {cart.length === 1 ? 'item' : 'items'}
         </span>
       </div>
@@ -176,7 +176,7 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
                     <span className="
                       absolute -top-1.5 -right-1.5 w-4.5 h-4.5 rounded-full
                       bg-[#0a0a0a] text-white flex items-center justify-center
-                      font-[clash_display] text-[8px] font-semibold leading-none
+                      font-[clash_display] text-label font-semibold leading-none
                       w-[18px] h-[18px]
                     ">
                       {item.qty}
@@ -186,7 +186,7 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
                     <p className="font-[Cormorant_Garamond,serif] italic font-light text-lg text-[#0a0a0a] leading-snug truncate">
                       {item.name}
                     </p>
-                    <p className="font-[clash_display] text-[8px] tracking-[0.12em] uppercase text-black/75 mt-0.5">
+                    <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/75 mt-0.5">
                       {[item.size, item.color || item.category].filter(Boolean).join(' · ')}
                     </p>
                   </div>
@@ -195,7 +195,7 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
                       type="button"
                       onClick={() => removeFromCart(item.key ?? item.id)}
                       aria-label="Remove item"
-                      className="text-black/30 hover:text-[#c8472b] transition-colors p-1"
+                      className="text-black/70 hover:text-[#c8472b] transition-colors p-1"
                     >
                       <DeleteOutlineOutlined style={{ fontSize: 18 }} />
                     </button>
@@ -210,7 +210,7 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
             {/* Totals */}
             <div className="px-5 lg:px-6 py-4 space-y-2.5 border-t border-black/6">
               <div className="flex justify-between">
-                <span className="font-[clash_display] text-[9.5px] tracking-[0.14em] uppercase text-black/60">
+                <span className="font-[clash_display] text-label tracking-[0.14em] uppercase text-black/60">
                   Subtotal
                 </span>
                 <span className="font-[Cormorant_Garamond,serif] text-[14px] text-[#0a0a0a]">
@@ -218,21 +218,21 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="font-[clash_display] text-[9.5px] tracking-[0.14em] uppercase text-black/60">
+                <span className="font-[clash_display] text-label tracking-[0.14em] uppercase text-black/60">
                   Delivery
                 </span>
                 <span className="font-[Cormorant_Garamond,serif] text-sm text-[#0a0a0a]">
                   {deliveryFee ? fmt(deliveryFee) : (
-                    <span className="text-black/30 text-xs">Calculated next</span>
+                    <span className="text-black/70 text-xs">Calculated next</span>
                   )}
                 </span>
               </div>
               <div className="flex justify-between pt-3 border-t border-black/8">
-                <span className="font-[clash_display] text-[10px] tracking-[0.18em] uppercase text-[#0a0a0a]">
+                <span className="font-[clash_display] text-label tracking-[0.18em] uppercase text-[#0a0a0a]">
                   Total
                 </span>
                 <div className="text-right">
-                  <span className="font-[clash_display] text-[12px] tracking-widest uppercase text-black/65 mr-1.5">
+                  <span className="font-[clash_display] text-label tracking-widest uppercase text-black/65 mr-1.5">
                     NGN
                   </span>
                   <span className="font-[Cormorant_Garamond,serif] italic font-light text-xl text-[#0a0a0a]">
@@ -244,8 +244,8 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
 
             {/* Trust signal */}
             <div className="px-5 lg:px-6 pb-5 flex items-center gap-2">
-              <LockOutlined style={{ fontSize: 12 }} className="text-black/25" />
-              <span className="font-[clash_display] text-[10px] tracking-[0.12em] uppercase text-black/65">
+              <LockOutlined style={{ fontSize: '0.8125rem' }} className="text-black/70" />
+              <span className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/65">
                 Secure checkout · SSL encrypted
               </span>
             </div>
@@ -438,18 +438,18 @@ const CheckoutPage = () => {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="text-center max-w-sm"
         >
-          <p className="font-[clash_display] text-[9px] tracking-[0.26em] uppercase text-black/30 mb-3">
+          <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-3">
             Nothing here
           </p>
           <h1 className="font-[Cormorant_Garamond,serif] italic font-light text-4xl text-[#0a0a0a] mb-4">
             Your bag is empty
           </h1>
-          <p className="font-[clash_display] text-[10px] tracking-[0.06em] text-black/40 mb-8 leading-relaxed">
+          <p className="font-[clash_display] text-label tracking-[0.06em] text-black/70 mb-8 leading-relaxed">
             Add items to your cart before checking out.
           </p>
           <Link
             to="/shop"
-            className="inline-flex items-center gap-2 h-12 px-8 bg-[#0a0a0a] text-white font-[clash_display] text-[10px] tracking-[0.22em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300"
+            className="inline-flex items-center gap-2 h-12 px-8 bg-[#0a0a0a] text-white font-[clash_display] text-label tracking-[0.12em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300"
           >
             Shop collection
           </Link>
@@ -473,7 +473,7 @@ const CheckoutPage = () => {
           <Link to="/" className="font-[Cormorant_Garamond,serif] italic font-light text-2xl text-[#0a0a0a] tracking-tight">
             KayVogue
           </Link>
-          <p className="font-[clash_display] text-[8.5px] tracking-[0.22em] uppercase text-black/30 mt-1">
+          <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mt-1">
             Secure checkout
           </p>
         </motion.div>
@@ -508,7 +508,7 @@ const CheckoutPage = () => {
               {step === 1 && (
                 <div className="bg-white border border-black/8 p-6 sm:p-8">
                   <div className="mb-6">
-                    <p className="font-[clash_display] text-[12px] tracking-[0.24em] uppercase text-black/70 mb-1">
+                    <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
                       Step 1 of 3
                     </p>
                     <h2 className="font-[Cormorant_Garamond,serif] italic font-light text-2xl text-[#0a0a0a]">
@@ -524,7 +524,7 @@ const CheckoutPage = () => {
                         onChange={set('email')}
                         placeholder="your@email.com" 
                         disabled={!!user?.email}
-                        className={`${inputCls} ${errors.email ? 'border-red-400' : ''}  text-[12px] text-black/80 tracking-tight`}
+                        className={`${inputCls} ${errors.email ? 'border-red-400' : ''}  text-label text-black/80 tracking-tight`}
                       />
                     </Field>
                     <Field label="Phone number" error={errors.phone}>
@@ -539,13 +539,13 @@ const CheckoutPage = () => {
                   </div>
 
                   {/* Info note */}
-                  <p className="mt-4 font-[clash_display] text-[12px] tracking-[0.1em] text-black/70 leading-relaxed">
+                  <p className="mt-4 font-[clash_display] text-label tracking-[0.1em] text-black/70 leading-relaxed">
                     Order confirmation will be sent to your email address.
                   </p>
 
                   <button
                     type="submit"
-                    className="mt-8 w-full h-13 bg-[#0a0a0a] text-white font-[clash_display] text-[10px] tracking-[0.24em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group h-12"
+                    className="mt-8 w-full h-13 bg-[#0a0a0a] text-white font-[clash_display] text-label tracking-[0.12em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group h-12"
                   >
                     Continue to shipping
                     <ChevronRightOutlined
@@ -560,7 +560,7 @@ const CheckoutPage = () => {
               {step === 2 && (
                 <div className="bg-white border border-black/8 p-6 sm:p-8">
                   <div className="mb-6">
-                    <p className="font-[clash_display] text-[12px] tracking-[0.24em] uppercase text-black/70 mb-1">
+                    <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
                       Step 2 of 3
                     </p>
                     <h2 className="font-[Cormorant_Garamond,serif] italic font-light text-2xl text-[#0a0a0a]">
@@ -576,7 +576,7 @@ const CheckoutPage = () => {
                         onChange={set('firstName')}
                         placeholder="First name"
                         autoComplete="given-name"
-                        className={`${inputCls} ${errors.firstName ? 'border-red-400' : 'text-black/80'}  text-[12px] text-black/80 tracking-tight`}
+                        className={`${inputCls} ${errors.firstName ? 'border-red-400' : 'text-black/80'}  text-label text-black/80 tracking-tight`}
                       />
                     </Field>
                     <Field label="Last name" error={errors.lastName} half>
@@ -656,8 +656,8 @@ const CheckoutPage = () => {
                       animate={{ opacity: 1, y: 0 }}
                       className="mt-5 flex items-center gap-3 p-3.5 bg-[#faf9f7] border border-black/8"
                     >
-                      <LocalShippingOutlined style={{ fontSize: 15 }} className="text-black/30 flex-shrink-0" />
-                      <p className="font-[clash_display] text-[9.5px] tracking-[0.1em] text-black/50">
+                      <LocalShippingOutlined style={{ fontSize: 15 }} className="text-black/70 flex-shrink-0" />
+                      <p className="font-[clash_display] text-label tracking-[0.1em] text-black/70">
                         Delivery to {form.state} —{' '}
                         <span className="text-[#0a0a0a]">{fmt(deliveryFee)}</span>
                       </p>
@@ -668,14 +668,14 @@ const CheckoutPage = () => {
                     <button
                       type="button"
                       onClick={goBack}
-                      className="h-12 px-5 border border-black/12 font-[clash_display] text-[9px] tracking-[0.18em] uppercase text-black/45 hover:border-black/30 hover:text-black/70 transition-all duration-200 flex items-center gap-1.5"
+                      className="h-12 px-5 border border-black/12 font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70 hover:border-black/30 hover:text-black/70 transition-all duration-200 flex items-center gap-1.5"
                     >
                       <ArrowBackOutlined style={{ fontSize: 13 }} />
                       Back
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 h-12 bg-[#0a0a0a] text-white font-[clash_display] text-[10px] tracking-[0.24em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group"
+                      className="flex-1 h-12 bg-[#0a0a0a] text-white font-[clash_display] text-label tracking-[0.12em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group"
                     >
                       Continue to payment
                       <ChevronRightOutlined
@@ -694,20 +694,20 @@ const CheckoutPage = () => {
                   <div className="bg-white border border-black/8 p-5">
                     <div className="flex items-start justify-between">
                       <div>
-                        <p className="font-[clash_display] text-[8.5px] tracking-[0.2em] uppercase text-black/30 mb-1">
+                        <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
                           Delivering to
                         </p>
-                        <p className="font-[clash_display] text-[11px] tracking-[0.04em] text-[#0a0a0a]">
+                        <p className="font-[clash_display] text-label tracking-[0.04em] text-[#0a0a0a]">
                           {form.firstName} {form.lastName}
                         </p>
-                        <p className="font-[clash_display] text-[10px] tracking-[0.04em] text-black/45 mt-0.5">
+                        <p className="font-[clash_display] text-label tracking-[0.04em] text-black/70 mt-0.5">
                           {form.address}{form.apartment ? `, ${form.apartment}` : ''}, {form.city}, {form.state}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={goBack}
-                        className="font-[clash_display] text-[8.5px] tracking-[0.16em] uppercase text-black/35 hover:text-black/70 transition-colors underline underline-offset-2"
+                        className="font-[clash_display] text-label tracking-[0.16em] uppercase text-black/70 hover:text-black/70 transition-colors underline underline-offset-2"
                       >
                         Edit
                       </button>
@@ -717,7 +717,7 @@ const CheckoutPage = () => {
                   {/* Payment method */}
                   <div className="bg-white border border-black/8 p-6 sm:p-8">
                     <div className="mb-6">
-                      <p className="font-[clash_display] text-[9px] tracking-[0.24em] uppercase text-black/35 mb-1">
+                      <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
                         Step 3 of 3
                       </p>
                       <h2 className="font-[Cormorant_Garamond,serif] italic font-light text-2xl text-[#0a0a0a]">
@@ -728,23 +728,23 @@ const CheckoutPage = () => {
                     <div className="space-y-6 mb-6">
                       <div className="bg-[#faf9f7] border border-black/8 p-5 space-y-4">
                         <div>
-                          <p className="font-[clash_display] text-[9px] tracking-[0.18em] uppercase text-black/40 mb-2">
+                          <p className="font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70 mb-2">
                             Transfer details
                           </p>
-                          <p className="font-[clash_display] text-[11px] tracking-[0.06em] text-[#0a0a0a]">
+                          <p className="font-[clash_display] text-label tracking-[0.06em] text-[#0a0a0a]">
                             OPay Account: <span className="font-semibold">912 627 2971</span>
                           </p>
-                          <p className="font-[clash_display] text-[10px] tracking-[0.06em] text-[#0a0a0a] mt-1">
+                          <p className="font-[clash_display] text-label tracking-[0.06em] text-[#0a0a0a] mt-1">
                             Amount: <span className="font-semibold">{fmt(totalPayable)}</span>
                           </p>
                         </div>
                         <div>
-                          <label className="block font-[clash_display] text-[9px] tracking-[0.18em] uppercase text-black/80 mb-2">
+                          <label className="block font-[clash_display] text-label tracking-[0.18em] uppercase text-black/80 mb-2">
                             Upload payment receipt
                           </label>
                           <label className="flex items-center gap-3 h-11 px-4 border border-dashed border-black/20 cursor-pointer hover:border-black/40 transition-colors duration-200">
                             <UploadFileOutlined style={{ fontSize: 16 }} className="text-black/70" />
-                            <span className="font-[clash_display] text-[10px] tracking-[0.06em] text-black/80">
+                            <span className="font-[clash_display] text-label tracking-[0.06em] text-black/80">
                               {receiptFile ? receiptFile.name : 'Choose file (image or PDF)'}
                             </span>
                             <input
@@ -759,7 +759,7 @@ const CheckoutPage = () => {
                     </div>
 
                     <div className="flex items-center justify-between py-4 border-t border-b border-black/8 mb-6">
-                      <span className="font-[clash_display] text-[10px] tracking-[0.18em] uppercase text-black/70">
+                      <span className="font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70">
                         Total payable
                       </span>
                       <span className="font-[Cormorant_Garamond,serif] italic font-light text-2xl text-black/90">
@@ -771,15 +771,15 @@ const CheckoutPage = () => {
                       type="button"
                       onClick={handleOpaySubmit}
                       disabled={isSubmitting}
-                      className="w-full h-12 bg-[#0a0a0a] text-white font-[clash_display] text-[10px] tracking-[0.26em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full h-12 bg-[#0a0a0a] text-white font-[clash_display] text-label tracking-[0.12em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? 'Submitting…' : 'Submit OPay order'}
                     </button>
 
                     {/* Security badge */}
                     <div className="mt-4 flex items-center justify-center gap-2">
-                      <LockOutlined style={{ fontSize: 12 }} className="text-black/20" />
-                      <span className="font-[clash_display] text-[10px] tracking-[0.12em] uppercase text-black/50">
+                      <LockOutlined style={{ fontSize: '0.8125rem' }} className="text-black/70" />
+                      <span className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70">
                         SSL encrypted · Your info is safe
                       </span>
                     </div>
@@ -788,7 +788,7 @@ const CheckoutPage = () => {
                   <button
                     type="button"
                     onClick={goBack}
-                    className="flex items-center gap-1.5 font-[clash_display] text-[10px] tracking-[0.16em] uppercase text-black/70 hover:text-black/60 transition-colors duration-200"
+                    className="flex items-center gap-1.5 font-[clash_display] text-label tracking-[0.16em] uppercase text-black/70 hover:text-black/60 transition-colors duration-200"
                   >
                     <ArrowBackOutlined style={{ fontSize: 13 }} />
                     Back to shipping

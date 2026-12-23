@@ -1,3 +1,4 @@
+import { useCatalog } from '../api/Woocommerce'
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowForwardOutlined } from '@mui/icons-material'
@@ -28,7 +29,7 @@ const looks = [
 const FALLBACK_IMAGES = [img1, img2, img3, img4, img5, img6, img7]
 
 const formatCategory = (cat, index) => {
-  const fallbackImage = FALLBACK_IMAGES[index % FALLBACK_IMAGES.length]
+  const fallbackImage = looks.find(item => item.name.toLowerCase() === cat.slug)?.image || FALLBACK_IMAGES[index % FALLBACK_IMAGES.length]
   const imageUrl = cat.image?.src
 
   return {
@@ -69,7 +70,7 @@ const CategoryCard = ({ item, tall = false }) => {
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
       <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5">
-        <p className="mb-1 text-[8px] uppercase tracking-[0.25em] text-white/60">
+        <p className="mb-1 text-label uppercase tracking-[0.12em] text-white/85">
           {item.count}
         </p>
 
@@ -115,6 +116,7 @@ export default function Categories({
   activeCategory = null,
   onSelect = null,
 }) {
+  const catalog = useCatalog()
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -151,7 +153,7 @@ export default function Categories({
     }
 
     loadCategories()
-  }, [])
+  }, [catalog])
 
   const fallback = lookbook && !categories.length
   const source = fallback ? looks : categories
@@ -159,13 +161,13 @@ export default function Categories({
     () => (Number.isFinite(maxItems) ? source.slice(0, maxItems) : source),
     [source, maxItems]
   )
-  const hero = useMemo(() => visibleCategories.slice(0, 2), [visibleCategories])
-  const grid = useMemo(() => visibleCategories.slice(2), [visibleCategories])
+  const hero = useMemo(() => visibleCategories.slice(0, visibleCategories.length === 3 ? 3 : 2), [visibleCategories])
+  const grid = useMemo(() => visibleCategories.slice(hero.length), [visibleCategories, hero.length])
   const hasMore = fallback || categories.length > visibleCategories.length
 
   const pillButton = (item) => {
     const active = activeCategory === item.slug
-    const classes = `rounded-full border px-4 py-2 text-xs uppercase tracking-[0.24em] transition ${active ? 'bg-black text-white border-black' : 'bg-white text-[#111] border-[#ccc] hover:border-black'}`
+    const classes = `rounded-full border px-4 py-2 text-xs uppercase tracking-[0.12em] transition ${active ? 'bg-black text-white border-black' : 'bg-white text-[#111] border-[#ccc] hover:border-black'}`
 
     if (onSelect) {
       return (
@@ -200,7 +202,7 @@ export default function Categories({
       {/* Header */}
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-[9px] uppercase tracking-[0.3em] text-black/35">
+          <p className="mb-2 text-label uppercase tracking-[0.12em] text-black/70">
             Browse
           </p>
 
@@ -220,7 +222,7 @@ export default function Categories({
         {hasMore && showViewAll && (
           <Link
             to={viewAllPath}
-            className="hidden items-center gap-1 text-[10px] uppercase tracking-[0.22em] text-black/45 transition hover:text-black md:flex"
+            className="hidden items-center gap-1 text-label uppercase tracking-[0.12em] text-black/70 transition hover:text-black md:flex"
           >
             View All
             <ArrowForwardOutlined style={{ fontSize: 13 }} />
@@ -233,7 +235,7 @@ export default function Categories({
       {/* Error */}
       {error && !fallback && (
         <div className="py-20 text-center">
-          <p className="text-sm text-black/50">{error}</p>
+          <p className="text-sm text-black/70">{error}</p>
         </div>
       )}
 
@@ -269,7 +271,7 @@ export default function Categories({
           {/* Desktop */}
           <div className="hidden flex-col gap-3 md:flex">
             {hero.length > 0 && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className={hero.length === 3 ? "grid grid-cols-3 gap-3" : "grid grid-cols-2 gap-3"}>
                 {hero.map((item) => (
                   <CategoryCard
                     key={item.id}
@@ -314,7 +316,7 @@ export default function Categories({
               <div className="pt-3">
                 <Link
                   to={viewAllPath}
-                  className="flex w-full items-center justify-center border border-black/15 px-6 py-3 text-[10px] uppercase tracking-[0.22em] text-black/60 transition hover:bg-black hover:text-white"
+                  className="flex w-full items-center justify-center border border-black/15 px-6 py-3 text-label uppercase tracking-[0.12em] text-black/60 transition hover:bg-black hover:text-white"
                 >
                   All Categories
                 </Link>
@@ -333,7 +335,7 @@ export default function Categories({
               fontStyle: 'italic',
               fontSize: '1.6rem',
             }}
-            className="text-black/45"
+            className="text-black/70"
           >
             No categories found
           </p>

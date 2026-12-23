@@ -175,13 +175,13 @@ const Login = () => {
 
             {/* Brand word-mark */}
             <div className="anim-fade-up mb-12">
-              <Link to="/" className="text-[9px] uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
+              <Link to="/" className="text-label uppercase tracking-[0.6em] text-gray-400 hover:text-[#111] transition-colors">
                 ← Back to shop
               </Link>
             </div>
 
             <div className="anim-fade-up delay-1 mb-10">
-              <p className="text-[9px] uppercase tracking-[0.5em] text-gray-400 mb-3">Welcome back</p>
+              <p className="text-label uppercase tracking-[0.5em] text-gray-400 mb-3">Welcome back</p>
               <h1
                 style={{ fontFamily: 'Cormorant Garamond, serif' }}
                 className="text-[clamp(2.4rem,5vw,3.5rem)] font-semibold leading-tight text-[#111]"
@@ -213,7 +213,7 @@ const Login = () => {
 
               {/* Forgot password row */}
               <div className="anim-fade-up delay-4 flex justify-end mb-8 -mt-4">
-                <button type="button" onClick={() => navigate('/forgot-password')} className="text-[10px] text-gray-400 hover:text-[#111] transition-colors underline underline-offset-2">
+                <button type="button" onClick={() => navigate('/forgot-password')} className="text-label text-gray-400 hover:text-[#111] transition-colors underline underline-offset-2">
                   Forgot password?
                 </button>
               </div>
@@ -234,7 +234,7 @@ const Login = () => {
                       <circle cx="6" cy="6" r="5.5" stroke="#9ca3af" strokeWidth="1" />
                       <path d="M3.5 6l1.8 1.8 3.2-3.6" stroke="#9ca3af" strokeWidth="1" strokeLinecap="round" />
                     </svg>
-                    <span className="text-[9px] uppercase tracking-[0.3em] text-gray-400">{t}</span>
+                    <span className="text-label uppercase tracking-[0.12em] text-gray-400">{t}</span>
                   </div>
                 ))}
               </div>
@@ -258,7 +258,7 @@ const Login = () => {
               >
                 "Crafted for those who wear their confidence."
               </p>
-              <p className="mt-2 text-[9px] uppercase tracking-[0.4em] text-gray-400">The Brand</p>
+              <p className="mt-2 text-label uppercase tracking-[0.12em] text-gray-400">The Brand</p>
             </div>
           </div>
         </div>

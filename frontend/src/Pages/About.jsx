@@ -343,7 +343,7 @@ const About = () => {
 
           {/* Label */}
           <p
-            className="hero-line d0 text-[9px] tracking-[0.55em] uppercase text-black/35 mb-8"
+            className="hero-line d0 text-label tracking-[0.55em] uppercase text-black/70 mb-8"
             style={clash}
           >
             About KayVogue
@@ -377,14 +377,14 @@ const About = () => {
           <div className="hero-line d4 flex flex-col sm:flex-row gap-3 mt-10">
             <Link
               to="/shop"
-              className="cta-btn inline-flex items-center justify-center gap-2.5 bg-[#111] text-white px-8 py-4 text-[10.5px] tracking-[0.38em] uppercase"
+              className="cta-btn inline-flex items-center justify-center gap-2.5 bg-[#111] text-white px-8 py-4 text-label tracking-[0.12em] uppercase"
             >
               <span>Shop the collection</span>
               <IconArrow />
             </Link>
             <a
               href="#story"
-              className="secondary-btn inline-flex items-center justify-center gap-2 border border-black/20 px-8 py-4 text-[10.5px] tracking-[0.38em] uppercase text-[#111]"
+              className="secondary-btn inline-flex items-center justify-center gap-2 border border-black/20 px-8 py-4 text-label tracking-[0.12em] uppercase text-[#111]"
             >
               Our story
             </a>
@@ -393,7 +393,7 @@ const About = () => {
           {/* Scroll hint */}
           <div className="hero-line d5 absolute bottom-8 right-8 sm:right-12 hidden sm:flex flex-col items-center gap-2 opacity-25">
             <div className="w-px h-10 bg-[#111] animate-pulse" />
-            <p className="text-[8px] tracking-[0.35em] uppercase" style={clash}>Scroll</p>
+            <p className="text-label tracking-[0.12em] uppercase" style={clash}>Scroll</p>
           </div>
         </section>
 
@@ -405,7 +405,7 @@ const About = () => {
             {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
               <span
                 key={i}
-                className="text-[10px] tracking-[0.32em] uppercase text-white/45 px-5 whitespace-nowrap"
+                className="text-label tracking-[0.12em] uppercase text-white/85 px-5 whitespace-nowrap"
                 style={clash}
               >
                 {item}
@@ -422,7 +422,7 @@ const About = () => {
 
             {/* Left — text */}
             <Section>
-              <p className="text-[9px] tracking-[0.52em] uppercase text-black/35 mb-6" style={clash}>Our story</p>
+              <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-6" style={clash}>Our story</p>
               <h2
                 className="leading-[1.1] tracking-[-0.015em] mb-8 text-[#111]"
                 style={{ ...cg, fontSize: 'clamp(2.4rem, 5vw, 4rem)', fontWeight: 600 }}
@@ -453,7 +453,7 @@ const About = () => {
                   'Every piece cleaned, inspected, and photographed',
                   'Shipped with care — not stuffed in a bag',
                 ].map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-[12.5px] text-black/65" style={clash}>
+                  <li key={item} className="flex items-start gap-3 text-label text-black/65" style={clash}>
                     <IconCheck />
                     {item}
                   </li>
@@ -511,7 +511,7 @@ const About = () => {
                   >
                     <Counter end={value} suffix={suffix} />
                   </p>
-                  <p className="text-[10px] tracking-[0.32em] uppercase text-white/35" style={clash}>
+                  <p className="text-label tracking-[0.12em] uppercase text-white/85" style={clash}>
                     {label}
                   </p>
                 </div>
@@ -528,7 +528,7 @@ const About = () => {
             <Section>
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-14">
                 <div>
-                  <p className="text-[9px] tracking-[0.52em] uppercase text-black/35 mb-4" style={clash}>What we stand for</p>
+                  <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-4" style={clash}>What we stand for</p>
                   <h2
                     className="leading-tight tracking-[-0.015em] text-[#111]"
                     style={{ ...cg, fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)', fontWeight: 600 }}
@@ -536,7 +536,7 @@ const About = () => {
                     Our values
                   </h2>
                 </div>
-                <p className="text-[12.5px] text-black/45 max-w-xs leading-[1.8]" style={clash}>
+                <p className="text-label text-black/70 max-w-xs leading-[1.8]" style={clash}>
                   These aren't just words. They shape every decision we make, from sourcing to shipping.
                 </p>
               </div>
@@ -555,7 +555,7 @@ const About = () => {
                     >
                       {title}
                     </h3>
-                    <p className="text-[12.5px] text-black/55 leading-[1.8]" style={clash}>
+                    <p className="text-label text-black/55 leading-[1.8]" style={clash}>
                       {body}
                     </p>
                   </div>
@@ -571,7 +571,7 @@ const About = () => {
         <section className="bg-white px-5 sm:px-10 lg:px-20 py-20 sm:py-28 lg:py-36 border-y border-black/[0.07]">
           <div className="max-w-[1400px] mx-auto">
             <Section>
-              <p className="text-[9px] tracking-[0.52em] uppercase text-black/35 mb-4" style={clash}>How it works</p>
+              <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-4" style={clash}>How it works</p>
               <h2
                 className="leading-tight tracking-[-0.015em] text-[#111] mb-16"
                 style={{ ...cg, fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)', fontWeight: 600 }}
@@ -601,7 +601,7 @@ const About = () => {
                     >
                       {title}
                     </h3>
-                    <p className="text-[12.5px] text-black/50 leading-[1.85]" style={clash}>
+                    <p className="text-label text-black/70 leading-[1.85]" style={clash}>
                       {body}
                     </p>
                   </div>
@@ -617,7 +617,7 @@ const About = () => {
         <section className="px-5 sm:px-10 lg:px-20 py-20 sm:py-28">
           <div className="max-w-[1400px] mx-auto">
             <Section>
-              <p className="text-[9px] tracking-[0.52em] uppercase text-black/35 mb-4" style={clash}>Why shop with us</p>
+              <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-4" style={clash}>Why shop with us</p>
               <h2
                 className="leading-tight tracking-[-0.015em] text-[#111] mb-14"
                 style={{ ...cg, fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)', fontWeight: 600 }}
@@ -640,7 +640,7 @@ const About = () => {
                       >
                         {label}
                       </p>
-                      <p className="text-[12px] text-black/45 leading-[1.75]" style={clash}>
+                      <p className="text-label text-black/70 leading-[1.75]" style={clash}>
                         {sub}
                       </p>
                     </div>
@@ -657,7 +657,7 @@ const About = () => {
         <section className="bg-[#111] px-5 sm:px-10 lg:px-20 py-20 sm:py-28">
           <div className="max-w-3xl mx-auto text-center">
             <Section>
-              <p className="text-[9px] tracking-[0.52em] uppercase text-white/25 mb-10" style={clash}>
+              <p className="text-label tracking-[0.52em] uppercase text-white/85 mb-10" style={clash}>
                 What people are saying
               </p>
               <blockquote
@@ -668,7 +668,7 @@ const About = () => {
               </blockquote>
               <div className="flex items-center justify-center gap-4">
                 <div className="w-8 h-px bg-white/20" />
-                <p className="text-[10px] tracking-[0.38em] uppercase text-white/35" style={clash}>
+                <p className="text-label tracking-[0.12em] uppercase text-white/85" style={clash}>
                   Verified customer · Lagos
                 </p>
                 <div className="w-8 h-px bg-white/20" />
@@ -681,7 +681,7 @@ const About = () => {
                     <polygon points="6 1 7.5 4.5 11 4.8 8.5 7.1 9.2 11 6 9.2 2.8 11 3.5 7.1 1 4.8 4.5 4.5"/>
                   </svg>
                 ))}
-                <span className="text-[10px] text-white/30 ml-2 tracking-[0.2em]" style={clash}>5.0 from 200+ reviews</span>
+                <span className="text-label text-white/85 ml-2 tracking-[0.12em]" style={clash}>5.0 from 200+ reviews</span>
               </div>
             </Section>
           </div>
@@ -696,7 +696,7 @@ const About = () => {
               <div className="w-10 h-10 border border-black/12 flex items-center justify-center mb-8 text-[#111]">
                 <IconLeaf />
               </div>
-              <p className="text-[9px] tracking-[0.52em] uppercase text-black/35 mb-5" style={clash}>Sustainability</p>
+              <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-5" style={clash}>Sustainability</p>
               <h2
                 className="leading-[1.1] tracking-[-0.015em] text-[#111] mb-7"
                 style={{ ...cg, fontSize: 'clamp(2rem, 4vw, 3.2rem)', fontWeight: 600 }}
@@ -726,7 +726,7 @@ const About = () => {
                     >
                       {num}
                     </p>
-                    <p className="text-[11px] text-black/45 leading-[1.65]" style={clash}>
+                    <p className="text-label text-black/70 leading-[1.65]" style={clash}>
                       {label}
                     </p>
                   </div>
@@ -744,7 +744,7 @@ const About = () => {
             <Section>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
                 <div>
-                  <p className="text-[9px] tracking-[0.52em] uppercase text-black/35 mb-3" style={clash}>Stay connected</p>
+                  <p className="text-label tracking-[0.52em] uppercase text-black/70 mb-3" style={clash}>Stay connected</p>
                   <h3
                     className="text-[#111]"
                     style={{ ...cg, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)', fontWeight: 600 }}
@@ -757,7 +757,7 @@ const About = () => {
                     href="https://instagram.com/kayvogue"
                     target="_blank"
                     rel="noreferrer"
-                    className="secondary-btn inline-flex items-center gap-2.5 border border-black/15 px-6 py-3.5 text-[10.5px] tracking-[0.32em] uppercase text-[#111]"
+                    className="secondary-btn inline-flex items-center gap-2.5 border border-black/15 px-6 py-3.5 text-label tracking-[0.12em] uppercase text-[#111]"
                   >
                     <IconInstagram />
                     Instagram
@@ -766,7 +766,7 @@ const About = () => {
                     href="https://wa.me/2340000000000"
                     target="_blank"
                     rel="noreferrer"
-                    className="secondary-btn inline-flex items-center gap-2.5 border border-black/15 px-6 py-3.5 text-[10.5px] tracking-[0.32em] uppercase text-[#111]"
+                    className="secondary-btn inline-flex items-center gap-2.5 border border-black/15 px-6 py-3.5 text-label tracking-[0.12em] uppercase text-[#111]"
                   >
                     <IconWhatsapp />
                     WhatsApp
@@ -783,7 +783,7 @@ const About = () => {
         <section className="px-5 sm:px-10 lg:px-20 py-24 sm:py-32 lg:py-40">
           <div className="max-w-4xl mx-auto text-center">
             <Section>
-              <p className="text-[9px] tracking-[0.55em] uppercase text-black/30 mb-8" style={clash}>
+              <p className="text-label tracking-[0.55em] uppercase text-black/70 mb-8" style={clash}>
                 Ready to explore?
               </p>
               <h2
@@ -796,14 +796,14 @@ const About = () => {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
                   to="/shop"
-                  className="cta-btn inline-flex items-center justify-center gap-3 bg-[#111] text-white px-10 py-5 text-[11px] tracking-[0.4em] uppercase"
+                  className="cta-btn inline-flex items-center justify-center gap-3 bg-[#111] text-white px-10 py-5 text-label tracking-[0.12em] uppercase"
                 >
                   <span>Shop now</span>
                   <IconArrow />
                 </Link>
                 <Link
                   to="/reviews"
-                  className="secondary-btn inline-flex items-center justify-center gap-2 border border-black/20 px-10 py-5 text-[11px] tracking-[0.4em] uppercase text-[#111]"
+                  className="secondary-btn inline-flex items-center justify-center gap-2 border border-black/20 px-10 py-5 text-label tracking-[0.12em] uppercase text-[#111]"
                 >
                   Read reviews
                 </Link>
@@ -814,7 +814,7 @@ const About = () => {
                 {['Free delivery above ₦55k', '14-day returns', 'Quality guaranteed', 'New drops weekly'].map(t => (
                   <div key={t} className="flex items-center gap-2">
                     <div className="w-1 h-1 rounded-full bg-black/25" />
-                    <span className="text-[10px] tracking-[0.22em] uppercase text-black/40" style={clash}>{t}</span>
+                    <span className="text-label tracking-[0.12em] uppercase text-black/70" style={clash}>{t}</span>
                   </div>
                 ))}
               </div>

@@ -117,7 +117,7 @@ export default function Wishlist() {
         <header className="mb-10 flex flex-col gap-6 border-b border-black/10 pb-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p
-              className="text-[11px] uppercase tracking-[0.35em] text-black/45"
+              className="text-label uppercase tracking-[0.12em] text-black/70"
               style={{ fontFamily: 'Clash Display, sans-serif' }}
             >
               Wishlist
@@ -142,7 +142,7 @@ export default function Wishlist() {
           </div>
 
           <div
-            className="text-sm text-black/50"
+            className="text-sm text-black/70"
             style={{ fontFamily: 'Clash Display, sans-serif' }}
           >
             {wishlistCount} Saved
@@ -177,7 +177,7 @@ export default function Wishlist() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <Link
                   to="/shop"
-                  className="rounded-full bg-black px-6 py-3 text-[12px] uppercase tracking-[0.25em] text-white transition hover:opacity-90"
+                  className="rounded-full bg-black px-6 py-3 text-label uppercase tracking-[0.12em] text-white transition hover:opacity-90"
                   style={{ fontFamily: 'Clash Display, sans-serif' }}
                 >
                   Shop Now
@@ -185,7 +185,7 @@ export default function Wishlist() {
 
                 <Link
                   to="/"
-                  className="rounded-full border border-black/10 px-6 py-3 text-[12px] uppercase tracking-[0.25em] transition hover:bg-black/5"
+                  className="rounded-full border border-black/10 px-6 py-3 text-label uppercase tracking-[0.12em] transition hover:bg-black/5"
                   style={{ fontFamily: 'Clash Display, sans-serif' }}
                 >
                   Explore
@@ -227,7 +227,7 @@ export default function Wishlist() {
             <div className="flex gap-3">
               <button
                 onClick={handleMoveAll}
-                className="rounded-full bg-black px-5 py-2 text-[11px] uppercase tracking-[0.22em] text-white"
+                className="rounded-full bg-black px-5 py-2 text-label uppercase tracking-[0.12em] text-white"
                 style={{ fontFamily: 'Clash Display, sans-serif' }}
               >
                 Move All
@@ -235,7 +235,7 @@ export default function Wishlist() {
 
               <Link
                 to="/cart"
-                className="rounded-full border border-black/10 px-5 py-2 text-[11px] uppercase tracking-[0.22em]"
+                className="rounded-full border border-black/10 px-5 py-2 text-label uppercase tracking-[0.12em]"
                 style={{ fontFamily: 'Clash Display, sans-serif' }}
               >
                 Cart

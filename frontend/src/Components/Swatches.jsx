@@ -10,11 +10,11 @@ export default function Swatches({ product, selected, onChange }) {
     {colors.map((name, i) => (
       <button type="button" key={name} aria-label={name} title={name} aria-pressed={current === i}
         onClick={e => { e.stopPropagation(); setChoice(i); onChange?.(i) }}
-        className="h-7 w-7 flex items-center justify-center cursor-pointer">
+        className="h-9 w-9 flex items-center justify-center cursor-pointer">
         <span style={{ backgroundColor: swatches[name] || name }}
-          className={'block w-[17px] h-[17px] rounded-full border border-black/15 hover:scale-110 transition-transform ' + (current === i ? 'outline outline-offset-2 outline-black' : '')} />
+          className={'block w-5 h-5 rounded-full border border-black/15 hover:scale-110 transition-transform ' + (current === i ? 'outline outline-offset-2 outline-black' : '')} />
       </button>
     ))}
-    <span className="text-xs text-stone-600 ml-1" aria-live="polite">{colors[current]}{current > 0 ? ' · Preview' : ''}</span>
+    <span className="text-sm text-stone-700 ml-1" aria-live="polite">{colors[current]}{current > 0 ? ' · AI preview' : ''}</span>
   </div>
 }

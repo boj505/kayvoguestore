@@ -31,3 +31,31 @@
     opacity: 1;
   }
 }
+@theme {
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.45;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+}
+@layer base {
+  body { color: #1b1918; line-height: 1.55; }
+  button, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid #792632; outline-offset: 3px; }
+  @media (max-width: 767px) {
+    input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: 1rem !important; }
+  }
+}
+@layer components {
+  .nav-action {
+    width: 42px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #191817;
+    transition: color .18s, background-color .18s;
+  }
+  .nav-action:hover, .nav-action:focus-visible { color: #792632; background-color: #f6efed; }
+}

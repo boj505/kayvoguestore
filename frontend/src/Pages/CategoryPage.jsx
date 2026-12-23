@@ -1,3 +1,4 @@
+import { useCatalog } from '../api/Woocommerce'
 import React, { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -13,6 +14,7 @@ export default function CategoryPage() {
   const { slug } = useParams()
   const [category, setCategory] = useState(null)
   const [products, setProducts] = useState([])
+  const catalog = useCatalog()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -78,7 +80,7 @@ export default function CategoryPage() {
     }
 
     loadCategory()
-  }, [slug])
+  }, [catalog, slug])
 
   return (
     <main className="min-h-screen pt-20 bg-[#fafaf8] text-[#111]" style={{ fontFamily: 'Clash Display, sans-serif' }}>
@@ -86,7 +88,7 @@ export default function CategoryPage() {
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-16 pt-16 pb-14 sm:pt-24 sm:pb-20">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8">
             <div>
-              <p className="text-[9px] uppercase tracking-[0.5em] text-[#9a9590] mb-5">
+              <p className="text-label uppercase tracking-[0.5em] text-[#9a9590] mb-5">
                 Category
               </p>
               <h1 className="text-[clamp(3rem,9vw,8rem)] font-light leading-[0.9] tracking-[-0.02em] text-[#111]"
@@ -94,7 +96,7 @@ export default function CategoryPage() {
                 {category?.name || slug}
               </h1>
             </div>
-            <div className="max-w-xl text-[11px] uppercase tracking-[0.15em] text-[#9a9590] sm:text-right">
+            <div className="max-w-xl text-label uppercase tracking-[0.15em] text-[#9a9590] sm:text-right">
               {category?.description ? (
                 <span dangerouslySetInnerHTML={{ __html: category.description }} />
               ) : (
@@ -107,10 +109,10 @@ export default function CategoryPage() {
 
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-16 py-10">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-[#aaa]">
+          <p className="text-label uppercase tracking-[0.12em] text-[#605a55]">
             {loading ? 'Loading products…' : `${products.length} item${products.length === 1 ? '' : 's'}`}
           </p>
-          <Link to="/shop" className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-[#111] hover:text-[#888] transition-colors">
+          <Link to="/shop" className="flex items-center gap-1.5 text-label uppercase tracking-[0.12em] text-[#111] hover:text-[#605a55] transition-colors">
             <SearchOutlined style={{ fontSize: 14 }} />
             Back to Shop
           </Link>
