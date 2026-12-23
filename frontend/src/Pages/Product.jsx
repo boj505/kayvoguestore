@@ -115,7 +115,7 @@ const buildProductData = (data) => {
   rating:        Number(data.average_rating) || 0,
   reviews:       Number(data.rating_count) || 0,
   sold:          Number(data.total_sales) || 0,
-  sku:           data.sku || 'KV-001',
+  sku:           data.sku,
   unavailable: data.stock_status === 'outofstock',
   stockLeft:     data.stock_quantity ?? null,
   description:   data.description || '',
@@ -774,7 +774,7 @@ const handleViewedAddToCart = (p) =>
                   {product.category} · Unisex
                 </span>
                 <span style={{ fontFamily: 'var(--font-ui)', fontSize: '0.8125rem', color: '#b8b0a8' }}>
-                  SKU: {product.sku}
+                  {product.sku ? 'SKU ' + product.sku : 'Ref. ' + product.id}
                 </span>
               </div>
 

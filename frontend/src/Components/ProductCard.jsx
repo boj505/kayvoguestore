@@ -24,14 +24,16 @@ const getProductImage = (product) => {
 export default function ProductCard({
   product,
   index = 0,
+  initialColor = '',
+  initialSize = '',
   onQuickView,
   onAddToCart,
   onToggleWishlist,
   isWishlisted = false,
 }) {
-  const [selected, setSelected] = useState(0)
   const colors = colorsOf(product)
-  const path = productPath(product, colors[selected])
+  const [selected, setSelected] = useState(() => Math.max(0, colors.indexOf(initialColor)))
+  const path = productPath(product, colors[selected]) + (initialSize ? (colors.length ? '&' : '?') + 'size=' + encodeURIComponent(initialSize) : '')
   const touch = React.useRef(null)
   const navigate = useNavigate()
   const [src, setSrc]           = useState(getProductImage(product))
@@ -136,7 +138,7 @@ export default function ProductCard({
         </button>
 
         {onQuickView && <button title="Quick view" aria-label={'Quick view ' + product.name}
-          onClick={() => onQuickView({...product, previewIndex: selected})}
+          onClick={() => onQuickView({...product, previewIndex: selected, initialSize})}
           className="absolute top-[50px] right-2 rounded-full bg-white/90 size-9 hover:bg-white cursor-pointer">
           <VisibilityOutlined style={{fontSize:20}}/>
         </button>}

@@ -201,7 +201,7 @@ export default function Shop() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8">
             <div>
               <p
-                className="text-label uppercase tracking-[0.5em] text-[#9a9590] mb-5"
+                className="text-label uppercase tracking-[0.2em] text-[#514b46] mb-5"
               >
                 KayVogue / Thrift
               </p>
@@ -212,7 +212,7 @@ export default function Shop() {
                 The Edit.
               </h1>
             </div>
-            <p className="max-w-[280px] text-label leading-[1.9] text-[#9a9590] uppercase tracking-[0.15em] sm:text-right">
+            <p className="max-w-[280px] text-label leading-[1.9] text-[#514b46] uppercase tracking-[0.15em] sm:text-right">
               Curated essentials for <br />the considered wardrobe
             </p>
           </div>
@@ -228,20 +228,20 @@ export default function Shop() {
           {/* Main bar */}
           <div className="flex items-center justify-between h-14">
             {/* Left: Item count */}
-            <span className="text-label uppercase tracking-[0.12em] text-[#605a55]">
+            <span className="whitespace-nowrap text-label sm:uppercase sm:tracking-[0.12em] text-[#504a46]">
               {loading ? '—' : `${filtered.length} pieces`}
             </span>
 
             {/* Right: Controls */}
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2 sm:gap-6">
               {/* Search toggle */}
               <button
-                onClick={() => setSearchOpen(v => !v)}
+                aria-label={searchOpen ? 'Close search' : 'Search collection'} onClick={() => setSearchOpen(v => !v)}
                 className="flex items-center gap-1.5 text-label uppercase tracking-[0.12em] text-[#111] hover:text-[#605a55] transition-colors"
               >
                 {searchOpen
-                  ? <CloseOutlined style={{ fontSize: 14 }} />
-                  : <SearchOutlined style={{ fontSize: 14 }} />}
+                  ? <CloseOutlined style={{ fontSize: 19 }} />
+                  : <SearchOutlined style={{ fontSize: 19 }} />}
                 <span className="hidden sm:inline">{searchOpen ? 'Close' : 'Search'}</span>
               </button>
 
@@ -252,9 +252,9 @@ export default function Shop() {
               <div className="flex items-center gap-2">
                 <span className="text-label uppercase tracking-[0.12em] text-[#605a55] hidden sm:inline">Sort</span>
                 <select
-                  value={sort}
+                  aria-label="Sort products" value={sort}
                   onChange={e => setSort(e.target.value)}
-                  className="bg-transparent text-label uppercase tracking-[0.12em] outline-none cursor-pointer text-[#111]"
+                  className="w-24 sm:w-auto bg-transparent text-label sm:uppercase sm:tracking-[0.12em] outline-none cursor-pointer text-[#111]"
                 >
                   {SORT_OPTIONS.map(o => (
                     <option key={o.value} value={o.value}>{o.label}</option>
@@ -267,11 +267,11 @@ export default function Shop() {
 
               {/* Filter */}
               <button
-                onClick={() => setFiltersOpen(true)}
+                aria-label="Filter products" onClick={() => setFiltersOpen(true)}
                 className="flex items-center gap-1.5 text-label uppercase tracking-[0.12em] hover:text-[#605a55] transition-colors"
               >
-                <TuneOutlined style={{ fontSize: 14 }} />
-                <span>Filter</span>
+                <TuneOutlined style={{ fontSize: 19 }} />
+                <span className="hidden min-[370px]:inline">Filter</span>
                 {activeFiltersCount > 0 && (
                   <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#111] text-label text-white">
                     {activeFiltersCount}
@@ -287,7 +287,7 @@ export default function Shop() {
             style={{ maxHeight: searchOpen ? '60px' : '0px' }}
           >
             <div className="flex items-center gap-3 border-t border-[#e8e5e0] py-3">
-              <SearchOutlined style={{ fontSize: 14, color: '#605a55' }} />
+              <SearchOutlined style={{ fontSize: 19, color: '#605a55' }} />
               <input
                 ref={searchRef}
                 value={searchTerm}
@@ -297,7 +297,7 @@ export default function Shop() {
               />
               {searchTerm && (
                 <button onClick={() => setSearchTerm('')} className="text-[#605a55] hover:text-[#111]">
-                  <CloseOutlined style={{ fontSize: 14 }} />
+                  <CloseOutlined style={{ fontSize: 19 }} />
                 </button>
               )}
             </div>
@@ -337,7 +337,9 @@ export default function Shop() {
           <section className="grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-x-6 lg:gap-x-8 sm:gap-y-16">
             {filtered.map((product, i) => (
               <ProductCard
-                key={product.id}
+                key={product.id + color}
+                initialColor={color}
+                initialSize={size}
                 product={product}
                 index={i}
                 onQuickView={setQuickViewProduct}

@@ -25,7 +25,13 @@ async function download() {
     if (!response.ok) throw new Error('Catalog unavailable')
     const batch = await response.json()
     if (!Array.isArray(batch)) throw new Error('Invalid catalog')
-    rows.push(...batch)
+    // The sync plugin sends 300px thumbnails. Reuse the high-resolution original
+    // only while its content-addressed thumbnail still matches WordPress.
+    for (const product of batch) {
+      const local = previews.find(p => p.id === product.id && p.thumbnail === product.images?.[0]?.src)
+      if (local) product.images[0] = local.images[0]
+      rows.push(product)
+    }
     if (batch.length < 100) return rows
   }
 }

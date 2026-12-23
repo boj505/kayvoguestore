@@ -8,7 +8,7 @@ import { colorsOf, sizesOf, productPath, swatches } from '../utils/variants'
 export default function QuickViewModal({ product, onClose }) {
   const dialog = useRef(null)
   const [color, setColor] = useState(product.previewIndex || 0)
-  const [size, setSize] = useState('')
+  const [size, setSize] = useState(product.initialSize || '')
   const colors = colorsOf(product)
   const image = colorImage(product, colors[color]) || product.images?.[0]?.src || product.image || '/logo.png'
   useEffect(() => {
