@@ -31,6 +31,7 @@ export const CartProvider = ({ children }) => {
 
         return {
           key,
+          synced: item.synced === true,
           id,
           name: item.name ?? item.title ?? item.product ?? '',
           price,
@@ -75,6 +76,7 @@ export const CartProvider = ({ children }) => {
       }
       return [...prev, {
         key,
+        synced: product.synced === true,
         id:       product.id,
         name:     product.name,
         price:    parseFloat(product.price),

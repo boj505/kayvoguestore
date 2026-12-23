@@ -19,12 +19,11 @@ const {
   WP_URL,
   WP_USER,
   WP_APP_PASSWORD,
-  ALLOWED_ORIGIN = 'https://kayvoguestores.vercel.app',
+  ALLOWED_ORIGIN,
   PORT = 3000,
 } = process.env
 
-const defaultSkipTls = process.env.NODE_ENV !== 'production' ? 'true' : 'false'
-const skipTlsVerify = WC_SKIP_TLS_VERIFY ?? defaultSkipTls
+const skipTlsVerify = process.env.NODE_ENV === 'production' ? 'false' : (WC_SKIP_TLS_VERIFY ?? 'false')
 
 const BASE_URL = WC_URL?.replace(/\/$/, '')
 const WP_BASE_URL = WP_URL?.replace(/\/$/, '')
@@ -53,6 +52,8 @@ if (!WP_USER) {
 
 const axiosOptions = {
   auth,
+  timeout: 10000,
+  maxRedirects: 0,
   headers: { 'Content-Type': 'application/json' },
   httpsAgent: new https.Agent({ rejectUnauthorized: skipTlsVerify.toLowerCase() !== 'true' }),
 }
@@ -68,8 +69,12 @@ const wpAxiosOptions = {
 console.log('WooCommerce proxy config: skip TLS verify =', WC_SKIP_TLS_VERIFY)
 console.log('WordPress auth configured:', !!WP_BASE_URL)
 
+const storefront = 'https://kayvoguestore.vercel.app'
+// Older Render deployments still have the plural hostname in their environment.
+const configuredOrigin = ALLOWED_ORIGIN?.trim().replace(/\/+$/, '')
 const allowedOrigins = [
-  ALLOWED_ORIGIN,
+  storefront,
+  ...(configuredOrigin && configuredOrigin !== 'https://kayvoguestores.vercel.app' ? [configuredOrigin] : []),
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:5174',
@@ -78,16 +83,15 @@ const allowedOrigins = [
   'http://127.0.0.1:5175',
 ]
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true)
-      }
-      callback(new Error('CORS policy violation'))
-    },
-  })
-)
+app.use((req, res, next) => {
+  const origin = req.get('Origin')
+  if (origin && !allowedOrigins.includes(origin)) return res.status(403).json({ message: 'Origin not allowed' })
+  next()
+})
+app.use(cors({ origin: allowedOrigins, exposedHeaders: ['X-Catalog-Source'] }))
+
+// Only the digest is public. The random publishing token stays in the private WordPress package.
+require('./catalog')(app, '190e3ea459ccb43ba9f74fbc10c15b975d6c528a4654b6826c51fb82c33566b5', 'https://kayvoguestores.lovestoblog.com')
 app.use(express.json({ limit: '25mb' }))
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
@@ -171,6 +175,24 @@ app.post('/api/auth/reset-password', async (req, res) => {
   }
 })
 
+const woo = axios.create(axiosOptions)
+woo.interceptors.response.use(response => {
+  const data = response.data
+  if (!data || typeof data !== 'object') {
+    const blocked = typeof data === 'string' && data.includes('/aes.js')
+    const error = new Error('Invalid response from WooCommerce')
+    error.response = {
+      status: 502,
+      data: {
+        code: blocked ? 'wc_browser_verification' : 'wc_invalid_response',
+        message: blocked ? 'The store host requires browser verification.' : error.message,
+      },
+    }
+    throw error
+  }
+  return response
+})
+
 const handleProxy = async (req, res, pathSuffix) => {
   if (!BASE_URL) {
     return res.status(500).json({ error: 'WooCommerce base URL is not configured.' })
@@ -178,8 +200,7 @@ const handleProxy = async (req, res, pathSuffix) => {
 
   try {
     const url = `${BASE_URL}${pathSuffix}`
-    const response = await axios.get(url, {
-      ...axiosOptions,
+    const response = await woo.get(url, {
       params: req.query,
     })
     res.status(response.status).json(response.data)
@@ -198,8 +219,7 @@ app.get('/api/products', async (req, res) => {
     const { search, ...rest } = req.query
 
     /* Normal product search first */
-    let response = await axios.get(`${BASE_URL}/products`, {
-      ...axiosOptions,
+    const response = await woo.get(`${BASE_URL}/products`, {
       params: {
         ...rest,
         ...(search ? { search } : {}),
@@ -210,8 +230,7 @@ app.get('/api/products', async (req, res) => {
 
     /* If no results, try category slug search */
     if (search && Array.isArray(products) && products.length === 0) {
-      const catRes = await axios.get(`${BASE_URL}/products/categories`, {
-        ...axiosOptions,
+      const catRes = await woo.get(`${BASE_URL}/products/categories`, {
         params: {
           search,
           per_page: 20,
@@ -223,8 +242,7 @@ app.get('/api/products', async (req, res) => {
       if (categories.length > 0) {
         const categoryIds = categories.map((cat) => cat.id).join(',')
 
-        const secondRes = await axios.get(`${BASE_URL}/products`, {
-          ...axiosOptions,
+        const secondRes = await woo.get(`${BASE_URL}/products`, {
           params: {
             ...rest,
             category: categoryIds,
@@ -269,10 +287,15 @@ app.get('/api/proxy-image', async (req, res) => {
 
   try {
     const response = await axios.get(imageUrl.href, {
-      ...axiosOptions,
+      timeout: 10000,
+      maxRedirects: 0,
       responseType: 'stream',
     })
 
+    if (!response.headers['content-type']?.startsWith('image/')) {
+      response.data.destroy()
+      return res.status(502).json({ message: 'Store image unavailable.' })
+    }
     res.setHeader('content-type', response.headers['content-type'] || 'application/octet-stream')
     if (response.headers['cache-control']) {
       res.setHeader('cache-control', response.headers['cache-control'])
@@ -349,18 +372,18 @@ app.post('/api/orders', async (req, res) => {
   }
 
   try {
-    const response = await axios.post(`${BASE_URL}/orders`, orderPayload, axiosOptions)
+    const response = await woo.post(`${BASE_URL}/orders`, orderPayload)
     const createdOrder = response.data
+    if (!createdOrder.id) return res.status(502).json({ message: 'Order creation was not confirmed.' })
 
     if (receiptAbsoluteUrl && createdOrder?.id) {
       try {
-        await axios.post(
+        await woo.post(
           `${BASE_URL}/orders/${createdOrder.id}/notes`,
           {
             note: `<p>OPay receipt uploaded for review.</p><img src="${receiptAbsoluteUrl}" alt="OPay receipt" style="max-width:100%;height:auto;" />`,
             customer_note: false,
-          },
-          axiosOptions
+          }
         )
       } catch (noteError) {
         console.error('Failed to add receipt note to WooCommerce order:', noteError)
@@ -394,8 +417,7 @@ app.get('/api/orders', async (req, res) => {
   }
 
   try {
-    const response = await axios.get(`${BASE_URL}/orders`, {
-      ...axiosOptions,
+    const response = await woo.get(`${BASE_URL}/orders`, {
       params,
     })
 
@@ -420,7 +442,7 @@ app.get('/api/orders', async (req, res) => {
 
 app.get('/api/orders/:id', async (req, res) => {
   try {
-    const response = await axios.get(`${BASE_URL}/orders/${req.params.id}`, axiosOptions)
+    const response = await woo.get(`${BASE_URL}/orders/${req.params.id}`)
     res.status(response.status).json(response.data)
   } catch (error) {
     const status = error.response?.status || 500
@@ -429,6 +451,9 @@ app.get('/api/orders/:id', async (req, res) => {
   }
 })
 
-app.listen(PORT, () => {
-  console.log(`WooCommerce proxy running on http://localhost:${PORT}`)
-})
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`WooCommerce proxy running on http://localhost:${PORT}`)
+  })
+}
+module.exports = app

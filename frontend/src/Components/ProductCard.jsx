@@ -1,3 +1,4 @@
+import { optionsLink } from '../api/checkout'
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -53,6 +54,7 @@ export default function ProductCard({
   }
 
   const handleCart = () => {
+    if (optionsLink(product)) return window.location.assign(optionsLink(product))
     setAdded(true)
     onAddToCart?.(product)
     setTimeout(() => setAdded(false), 1800)
@@ -135,7 +137,7 @@ export default function ProductCard({
             ) : (
               <>
                 <AddOutlined style={{ fontSize: 12 }} />
-                <span>Add to Bag</span>
+                <span>{optionsLink(product) ? 'Select options' : 'Add to Bag'}</span>
               </>
             )}
           </button>

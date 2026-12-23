@@ -1,3 +1,4 @@
+import { optionsLink } from '../api/checkout'
 import Lookbook from './Lookbook'
 import React, { useRef, useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
@@ -209,7 +210,9 @@ const ProductCard = ({ product }) => {
   const handleBag = (e) => {
     e.preventDefault()
     e.stopPropagation()
+    if (optionsLink(product)) return window.location.assign(optionsLink(product))
     addToCart?.({
+      synced: product.synced,
       id:       product.id,
       name:     product.name,
       price:    product.price,

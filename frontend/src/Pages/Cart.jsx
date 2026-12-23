@@ -1,3 +1,4 @@
+import { checkoutLink } from '../api/checkout'
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
@@ -139,7 +140,7 @@ export default function CartPage() {
               </div>
             </div>
             <Link
-              to="/checkout"
+              to={checkoutLink(items)}
               className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-black px-6 py-3 text-[12px] uppercase tracking-[0.24em] text-white transition hover:bg-[#222]"
             >
               Checkout

@@ -1,3 +1,4 @@
+import { checkoutLink } from '../api/checkout'
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 // eslint-disable-next-line no-unused-vars
@@ -436,7 +437,7 @@ const Cart = ({ handleCart }) => {
             {/* ── Footer CTAs ── */}
             <div className="flex-none border-t border-black/[0.08] px-6 pt-4 pb-6 bg-white space-y-2.5">
               <Link
-                to="/checkout"
+                to={checkoutLink(items)}
                 onClick={handleCart}
                 className="w-full h-14 bg-[#0a0a0a] text-white font-[clash_display] text-[11px] tracking-[0.22em] uppercase hover:bg-[#2a2a2a] transition-colors duration-300 flex items-center justify-center gap-2 group"
               >

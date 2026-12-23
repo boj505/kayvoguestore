@@ -1,3 +1,4 @@
+import { optionsLink, checkoutLink } from '../api/checkout'
 import React, { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -98,6 +99,7 @@ const buildProductData = (data) => {
   const categoryText = data.categories?.map((cat) => cat.name).join(' ') || ''
   const isWaistCategory = /jogger/i.test(categoryText) || /jogger/i.test(data.name)
   return {
+  synced: data.synced, type: data.type,
   id:            data.id,
   name:          data.name,
   category:      data.categories?.[0]?.name || 'Product',
@@ -109,12 +111,12 @@ const buildProductData = (data) => {
   reviews:       Number(data.rating_count) || 3,
   sold:          Number(data.total_sales) || 142,
   sku:           data.sku || 'KV-001',
-  stockLeft:     Math.floor(Math.random() * 5) + 2,
+  stockLeft:     data.stock_quantity ?? null,
   description:   data.description || '',
   short_desc:    data.short_description || '',
   images:        data.images?.map((img) => img.src) || [],
   colors:        buildColorOptions(data.attributes || []),
-  sizes:         buildSizeOptions(data.attributes || [], data.categories || [], data.name || ''),
+  sizes:         data.synced ? (data.attributes?.find(a => /size|waist/i.test(a.name))?.options || []) : buildSizeOptions(data.attributes || [], data.categories || [], data.name || ''),
   isWaistCategory,
   features: ['Premium quality fabric', 'Unisex relaxed fit', 'Ethically sourced', 'Limited stock'],
   accordion: [
@@ -263,7 +265,8 @@ const handleViewedAddToCart = (p) =>
   const handleViewedToggleWishlist = (product) => wishlist?.addToWishlist?.(product)
 
   const handleAddToCart = () => {
-    if (!activeSize) {
+    if (optionsLink(product)) return window.location.assign(optionsLink(product))
+    if (!product.synced && !activeSize) {
       toast.error('Please select a size to continue', { duration: 2500 })
       infoPanelRef.current?.querySelector('[data-size-section]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
@@ -292,7 +295,9 @@ const handleViewedAddToCart = (p) =>
   }
 
   const handleBuyNow = () => {
-    if (!activeSize) {
+    if (product.synced && !optionsLink(product)) return window.location.assign(checkoutLink([{ ...product, qty: quantity }]))
+    if (optionsLink(product)) return window.location.assign(optionsLink(product))
+    if (!product.synced && !activeSize) {
       toast.error('Please select a size to continue', { duration: 2500 })
       infoPanelRef.current?.querySelector('[data-size-section]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
@@ -907,7 +912,7 @@ const handleViewedAddToCart = (p) =>
                       : SIZE_INFO[hoveredSize] ? `${hoveredSize}: ${SIZE_INFO[hoveredSize]}` : hoveredSize}
                   </p>
                 )}
-                {!activeSize && !hoveredSize && (
+                {!product.synced && !activeSize && !hoveredSize && (
                   <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.08em', color: '#b8b0a8' }}
                     className="uppercase mt-2">
                     ↑ Select your size to continue
@@ -916,7 +921,7 @@ const handleViewedAddToCart = (p) =>
               </div>
 
               {/* Stock + Urgency */}
-              <StockBar left={product.stockLeft} />
+              {product.stockLeft != null && <StockBar left={product.stockLeft} />}
 
               {/* Quantity */}
               <div className="flex items-center gap-4">
@@ -939,7 +944,7 @@ const handleViewedAddToCart = (p) =>
                   </button>
                 </div>
                 <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, color: '#9a9188' }}>
-                  {product.stockLeft} available
+                  {product.stockLeft != null ? product.stockLeft + ' available' : 'Stock confirmed at checkout'}
                 </span>
               </div>
 
