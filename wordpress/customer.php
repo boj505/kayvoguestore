@@ -190,7 +190,7 @@ function kv_handle_store($d) {
 add_action('template_redirect', function() {
     if (!isset($_GET['kv_customer'])) return;
     nocache_headers();
-    header('Referrer-Policy: no-referrer');
+    header('Referrer-Policy: same-origin');
     header('Content-Security-Policy: default-src \'none\'; connect-src \'self\'; script-src \'unsafe-inline\'; frame-ancestors ' . KV_SHOP);
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (($_SERVER['HTTP_ORIGIN'] ?? '') !== untrailingslashit(home_url()) ||
@@ -206,10 +206,12 @@ add_action('template_redirect', function() {
     }
     header('Content-Type: text/html; charset=UTF-8');
     ?>
-    <!doctype html><title>KayVogue customer service</title><script>
-    const origin = <?php echo wp_json_encode(KV_SHOP); ?>;
+    <!doctype html><title>KayVogue customer service</title>
+    <body><h2>KayVogue</h2><p id="status">Connecting to your account…</p><script>
+    const shopWindow = window.parent === window ? window.opener : window.parent;
+    const shopOrigin = <?php echo wp_json_encode(KV_SHOP); ?>;
     window.addEventListener('message', async event => {
-      if (event.origin !== origin || event.source !== parent || !event.data?.requestId) return;
+      if (event.origin !== shopOrigin || event.source !== shopWindow || !event.data?.requestId) return;
       const {requestId, payload} = event.data;
       try {
         const res = await fetch('/?kv_customer=1', {
@@ -217,12 +219,19 @@ add_action('template_redirect', function() {
           body: JSON.stringify(payload)
         });
         const result = await res.json();
-        parent.postMessage({requestId, result, status:res.status}, origin);
+        shopWindow.postMessage({requestId, result, status:res.status}, shopOrigin);
       } catch {
-        parent.postMessage({requestId, result:{success:false,data:{message:'Store connection interrupted. Please retry.'}}}, origin);
+        shopWindow.postMessage({requestId, result:{success:false,data:{message:'Store connection interrupted. Please retry.'}}}, shopOrigin);
       }
     });
-    parent.postMessage({ready:'kv_customer'},origin);
+    if (shopWindow) {
+      shopWindow.postMessage({ready:'kv_customer'},shopOrigin);
+      document.getElementById('status').textContent = 'Return to KayVogue to continue. Keep this window open while shopping.';
+      if (window.parent === window) {
+        shopWindow.focus();
+        setInterval(() => { if (shopWindow.closed) window.close(); }, 3000);
+      }
+    }
     </script>
     <?php
     exit;
