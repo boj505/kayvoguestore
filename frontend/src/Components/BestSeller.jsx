@@ -1,3 +1,7 @@
+import photohd14 from '../assets/hd14.jpg'
+import photohd10 from '../assets/hd10.jpg'
+import photocp1 from '../assets/cp1.jpg'
+import photosw18 from '../assets/sw18.jpg'
 import { useState, useRef } from 'react'
 // eslint-disable-next-line no-unused-vars
 import { motion, useInView } from 'framer-motion'
@@ -36,10 +40,10 @@ const PRODUCT = {
     { name: 'Mocha', hex: '#8b6f5e' },
   ],
   images: {
-    primary:   '../../src/assets/hd14.jpg',
-    secondary: '../../src/assets/hd10.jpg',
-    detail1:   '../../src/assets/cp1.jpg',
-    detail2:   '../../src/assets/sw18.jpg',
+    primary:   photohd14,
+    secondary: photohd10,
+    detail1:   photocp1,
+    detail2:   photosw18,
   },
 }
 

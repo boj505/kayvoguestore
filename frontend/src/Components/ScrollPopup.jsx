@@ -1,5 +1,6 @@
+import photohd10 from '../assets/hd10.jpg'
 import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
 import { CloseOutlined, ArrowForwardOutlined, LocalOfferOutlined } from '@mui/icons-material'
 
 // ─── Animation variants ───────────────────────────────────────────────
@@ -73,7 +74,7 @@ const ScrollPopup = () => {
       {visible && (
         <>
           {/* ── Backdrop ── */}
-          <motion.div
+          <Motion.div
             key="backdrop"
             variants={backdropVariants}
             initial="hidden"
@@ -89,7 +90,7 @@ const ScrollPopup = () => {
           />
 
           {/* ── Modal ── */}
-          <motion.div
+          <Motion.div
             key="modal"
             variants={modalVariants}
             initial="hidden"
@@ -154,7 +155,7 @@ const ScrollPopup = () => {
                 }}
               >
                 <img
-                  src="../../src/assets/hd10.jpg"
+                  src={photohd10}
                   alt="Collection preview"
                   style={{
                     width: '100%', height: '100%',
@@ -185,7 +186,7 @@ const ScrollPopup = () => {
               </div>
 
               {/* ── Right content panel ── */}
-              <motion.div
+              <Motion.div
                 variants={contentVariants}
                 initial="hidden"
                 animate="visible"
@@ -200,7 +201,7 @@ const ScrollPopup = () => {
                 }}
               >
                 {/* Eyebrow */}
-                <motion.p
+                <Motion.p
                   variants={lineVariant}
                   style={{
                     fontFamily: '"clash_display", sans-serif',
@@ -211,10 +212,10 @@ const ScrollPopup = () => {
                   }}
                 >
                   Members only
-                </motion.p>
+                </Motion.p>
 
                 {/* Headline */}
-                <motion.h2
+                <Motion.h2
                   variants={lineVariant}
                   style={{
                     fontFamily: '"Cormorant Garamond", serif',
@@ -227,10 +228,10 @@ const ScrollPopup = () => {
                   }}
                 >
                   Unlock free gifts<br />on your first order.
-                </motion.h2>
+                </Motion.h2>
 
                 {/* Divider */}
-                <motion.div
+                <Motion.div
                   variants={lineVariant}
                   style={{
                     width: 36, height: 1,
@@ -240,7 +241,7 @@ const ScrollPopup = () => {
                 />
 
                 {/* Body copy */}
-                <motion.p
+                <Motion.p
                   variants={lineVariant}
                   style={{
                     fontFamily: '"clash_display", sans-serif',
@@ -253,13 +254,13 @@ const ScrollPopup = () => {
                 >
                   Spend above ₦50,000 and choose a free item — hoodies, joggers,
                   shorts, and more. Join the list to claim yours before it sells out.
-                </motion.p>
+                </Motion.p>
 
                 {/* Form / Success */}
-                <motion.div variants={lineVariant}>
+                <Motion.div variants={lineVariant}>
                   <AnimatePresence mode="wait">
                     {!submitted ? (
-                      <motion.form
+                      <Motion.form
                         key="form"
                         onSubmit={handleSubmit}
                         initial={{ opacity: 0 }}
@@ -329,7 +330,7 @@ const ScrollPopup = () => {
                         {/* Error message */}
                         <AnimatePresence>
                           {error && (
-                            <motion.p
+                            <Motion.p
                               initial={{ opacity: 0, y: -4 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0 }}
@@ -342,12 +343,12 @@ const ScrollPopup = () => {
                               }}
                             >
                               Please enter a valid email address
-                            </motion.p>
+                            </Motion.p>
                           )}
                         </AnimatePresence>
-                      </motion.form>
+                      </Motion.form>
                     ) : (
-                      <motion.div
+                      <Motion.div
                         key="success"
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.4 } }}
@@ -380,14 +381,14 @@ const ScrollPopup = () => {
                         >
                           Check your inbox for your offer code
                         </p>
-                      </motion.div>
+                      </Motion.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                </Motion.div>
 
                 {/* Dismiss */}
                 {!submitted && (
-                  <motion.button
+                  <Motion.button
                     variants={lineVariant}
                     onClick={close}
                     style={{
@@ -404,11 +405,11 @@ const ScrollPopup = () => {
                     onMouseLeave={e => e.currentTarget.style.opacity = '0.3'}
                   >
                     No thanks, I'll pass
-                  </motion.button>
+                  </Motion.button>
                 )}
 
                 {/* Trust line */}
-                <motion.p
+                <Motion.p
                   variants={lineVariant}
                   style={{
                     marginTop: '2rem',
@@ -421,10 +422,10 @@ const ScrollPopup = () => {
                   }}
                 >
                   No spam, ever. Unsubscribe any time.
-                </motion.p>
-              </motion.div>
+                </Motion.p>
+              </Motion.div>
             </div>
-          </motion.div>
+          </Motion.div>
         </>
       )}
 

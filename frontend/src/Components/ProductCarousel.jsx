@@ -1,3 +1,4 @@
+import Lookbook from './Lookbook'
 import React, { useRef, useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchProducts, fetchCategories } from '../api/Woocommerce'
@@ -321,6 +322,7 @@ const ProductCarousel = ({
   const scrollRef = useRef(null)
   const [products, setProducts] = useState(initialProducts || [])
   const [loading,  setLoading]  = useState(!initialProducts?.length)
+  const [retry, setRetry] = useState(0)
   const [error,    setError]    = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   // const [toast,    setToast]    = useState('')
@@ -385,12 +387,12 @@ const ProductCarousel = ({
 
     loadProducts()
     return () => { alive = false }
-  }, [category, categoryId, limit, initialProducts])
+  }, [category, categoryId, limit, initialProducts, retry])
 
   /* ── Auto-scroll ── */
   useEffect(() => {
     const el = scrollRef.current
-    if (!el || !products.length) return
+    if (!el || !products.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const id = setInterval(() => {
       if (document.hidden) return
@@ -493,45 +495,16 @@ const ProductCarousel = ({
           </div>
         )}
 
-        {/* ── Loading skeletons ── */}
-        {loading && (
-          <div className="carousel-scroll pb-2">
-            {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
-          </div>
+        {category === 'joggers' && !products.length ? (
+          <Lookbook joggers rail={scrollRef} loading={loading} onRetry={() => setRetry(n => n + 1)} />
+        ) : (
+          <>
+            {loading && <div className="carousel-scroll pb-2">{Array.from({ length: 5 }, (_, i) => <SkeletonCard key={i} />)}</div>}
+            {!loading && !products.length && <div className="text-center py-16">
+              {error ? <button onClick={() => setRetry(n => n + 1)}>Retry</button> : 'No pieces found'}
+            </div>}
+          </>
         )}
-
-        {/* ── Error state ── */}
-        {!loading && error && (
-          <div className="px-5 sm:px-10 lg:px-20 py-16 text-center">
-            <p style={{ ...cg, fontSize: '1.4rem', fontWeight: 600 }} className="text-[#111] mb-2">
-              Couldn't load products
-            </p>
-            <p className="text-[12.5px] text-black/40 mb-6" style={clash}>
-              Please check your connection and try again.
-            </p>
-            <button
-              onClick={() => { setError(false); setLoading(true) }}
-              className="border border-black/15 px-6 py-3 text-[10px] tracking-[0.3em] uppercase text-[#111] hover:bg-[#111] hover:text-white transition-all"
-              style={clash}
-            >
-              Retry
-            </button>
-          </div>
-        )}
-
-        {/* ── Empty state ── */}
-        {!loading && !error && products.length === 0 && (
-          <div className="px-5 sm:px-10 lg:px-20 py-16 text-center">
-            <p style={{ ...cg, fontSize: '1.4rem', fontWeight: 600 }} className="text-[#111] mb-2">
-              No pieces found
-            </p>
-            <p className="text-[12.5px] text-black/40" style={clash}>
-              Check back on Friday — new drops land weekly.
-            </p>
-          </div>
-        )}
-
-        {/* ── Carousel ── */}
         {!loading && !error && products.length > 0 && (
           <div className="relative">
             <div ref={scrollRef} className="carousel-scroll pb-2">

@@ -1,14 +1,18 @@
-﻿import { useRef } from 'react'
+import photowm1 from '../assets/wm1.jpg'
+import photosw20 from '../assets/sw20.jpg'
+import photobg1 from '../assets/bg1.jpg'
+import photosw14 from '../assets/sw14.jpg'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useInView } from 'framer-motion'
+import { motion as Motion, useInView } from 'framer-motion'
 import { ArrowForwardOutlined } from '@mui/icons-material'
 
 // ─── Images — swap freely ─────────────────────────────────────────────
 const IMAGES = [
-  { src: '../../src/assets/wm1.jpg',  alt: 'Woman in curated thrift wear'       },
-  { src: '../../src/assets/sw20.jpg', alt: 'Styled sweatshirt from collection'  },
-  { src: '../../src/assets/bg1.jpg',  alt: 'Brand editorial shot'               },
-  { src: '../../src/assets/sw14.jpg', alt: 'Oversized silhouette lookbook'      },
+  { src: photowm1,  alt: 'Woman in curated thrift wear'       },
+  { src: photosw20, alt: 'Styled sweatshirt from collection'  },
+  { src: photobg1,  alt: 'Brand editorial shot'               },
+  { src: photosw14, alt: 'Oversized silhouette lookbook'      },
 ]
 
 // ─── Stats ────────────────────────────────────────────────────────────
@@ -37,15 +41,15 @@ export default function About() {
   const ref    = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-60px' })
 
-  // pick a stable random image per mount
-  const hero = IMAGES[Math.floor(Math.random() * IMAGES.length)]
+  // Keep the story photography stable as the section enters view.
+  const hero = IMAGES[0]
   // secondary: the one after hero in the array
   const secondary = IMAGES[(IMAGES.indexOf(hero) + 1) % IMAGES.length]
 
   return (
     <section
       ref={ref}
-      aria-label="About Kayswear"
+      aria-label="About KayVogue"
       style={{
         width: '100%',
         background: '#faf9f7',
@@ -65,7 +69,7 @@ export default function About() {
       >
 
         {/* ════ LEFT — Image composition ════ */}
-        <motion.div
+        <Motion.div
           variants={fadeIn(0.05)}
           initial="hidden"
           animate={inView ? 'visible' : 'hidden'}
@@ -178,13 +182,13 @@ export default function About() {
               2022
             </span>
           </div>
-        </motion.div>
+        </Motion.div>
 
         {/* ════ RIGHT — Copy ════ */}
         <div style={{ display: 'flex', flexDirection: 'column' }}>
 
           {/* Eyebrow */}
-          <motion.p
+          <Motion.p
             variants={fadeUp(0.15)}
             initial="hidden"
             animate={inView ? 'visible' : 'hidden'}
@@ -196,10 +200,10 @@ export default function About() {
             }}
           >
             Our story
-          </motion.p>
+          </Motion.p>
 
           {/* Headline */}
-          <motion.h2
+          <Motion.h2
             variants={fadeUp(0.2)}
             initial="hidden"
             animate={inView ? 'visible' : 'hidden'}
@@ -212,10 +216,10 @@ export default function About() {
             }}
           >
             Dressed in quality,<br />priced for everyone.
-          </motion.h2>
+          </Motion.h2>
 
           {/* Rule */}
-          <motion.div
+          <Motion.div
             variants={fadeIn(0.27)}
             initial="hidden"
             animate={inView ? 'visible' : 'hidden'}
@@ -223,7 +227,7 @@ export default function About() {
           />
 
           {/* Body */}
-          <motion.p
+          <Motion.p
             variants={fadeUp(0.3)}
             initial="hidden"
             animate={inView ? 'visible' : 'hidden'}
@@ -237,9 +241,9 @@ export default function About() {
             KayVogue started with a simple idea — great style should never be
             out of reach. We hand-pick every piece from trusted sources so you
             get premium quality at a fraction of the original price.
-          </motion.p>
+          </Motion.p>
 
-          <motion.p
+          <Motion.p
             variants={fadeUp(0.35)}
             initial="hidden"
             animate={inView ? 'visible' : 'hidden'}
@@ -252,10 +256,10 @@ export default function About() {
           >
             From oversized hoodies to clean-cut sweatshirts, every item is
             inspected, styled, and shipped with care. This is thrifting, refined.
-          </motion.p>
+          </Motion.p>
 
           {/* Stats row */}
-          <motion.div
+          <Motion.div
             variants={fadeUp(0.4)}
             initial="hidden"
             animate={inView ? 'visible' : 'hidden'}
@@ -292,10 +296,10 @@ export default function About() {
                 </span>
               </div>
             ))}
-          </motion.div>
+          </Motion.div>
 
           {/* CTAs */}
-          <motion.div
+          <Motion.div
             variants={fadeUp(0.45)}
             initial="hidden"
             animate={inView ? 'visible' : 'hidden'}
@@ -340,7 +344,7 @@ export default function About() {
             >
               Our story
             </Link>
-          </motion.div>
+          </Motion.div>
         </div>
       </div>
 

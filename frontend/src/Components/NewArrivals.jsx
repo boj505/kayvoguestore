@@ -1,3 +1,4 @@
+import Lookbook from './Lookbook'
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -11,54 +12,32 @@ export default function NewArrivals() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [visibleCount, setVisibleCount] = useState(8)
-  const [categoryId, setCategoryId] = useState(null)
+  const [retry, setRetry] = useState(0)
   const cart = useCart()
   const wishlist = useWishlist()
 
-  // Fetch category ID for 'New Arrivals'
   useEffect(() => {
-    const getCategoryId = async () => {
-      try {
-        const categories = await fetchCategories({ per_page: 100 })
-        const newArrivalsCategory = categories.find(
-          (cat) => cat.name.toLowerCase() === 'new arrivals'
-        )
-        if (newArrivalsCategory) {
-          setCategoryId(newArrivalsCategory.id)
-        }
-      } catch (err) {
-        console.error('Error fetching categories:', err)
-      }
-    }
-    getCategoryId()
-  }, [])
-
-  // Fetch products from 'New Arrivals' category
-  useEffect(() => {
-    if (categoryId === null) return
-
-    const loadProducts = async () => {
+    let active = true
+    async function load() {
       setLoading(true)
       setError(null)
       try {
-        const fetchedProducts = await fetchProducts({
-          category: categoryId,
-          per_page: 50,
-          orderby: 'date',
-          order: 'desc',
+        const categories = await fetchCategories({ per_page: 100 }).catch(() => [])
+        const category = categories.find(c => c.slug === 'new-arrivals' || c.name?.toLowerCase() === 'new arrivals')
+        const data = await fetchProducts({
+          ...(category && { category: category.id }),
+          per_page: 50, orderby: 'date', order: 'desc',
         })
-        setProducts(fetchedProducts)
-      } catch (err) {
-        console.error('Error fetching products:', err)
-        setError('Failed to load products')
-        setProducts([])
+        if (active) setProducts(data)
+      } catch {
+        if (active) setError('Live stock unavailable')
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
-
-    loadProducts()
-  }, [categoryId])
+    load()
+    return () => { active = false }
+  }, [retry])
 
   const visibleProducts = products.slice(0, visibleCount)
   const hasMore = products.length > visibleCount
@@ -94,7 +73,7 @@ export default function NewArrivals() {
             </h2>
           </div>
           <Link
-            to="/shop?sort=new-arrivals"
+            to="/shop?sort=newest"
             className="mt-4 md:mt-0 inline-flex items-center text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#111] hover:text-[#555] transition-colors"
             style={{ fontFamily: 'Clash Display, sans-serif' }}
           >
@@ -104,48 +83,8 @@ export default function NewArrivals() {
         </div>
 
         {/* ── Products Grid ──────────────────────────────────────────────── */}
-        {loading ? (
-          <div className="flex justify-center items-center py-20">
-            <div className="text-center">
-              <div
-                className="inline-block w-8 h-8 border-2 border-[#e0dcd6] border-t-[#111] rounded-full animate-spin"
-                style={{ animation: 'spin 0.8s linear infinite' }}
-              />
-              <p
-                className="mt-4 text-[12px] text-[#999]"
-                style={{ fontFamily: 'Clash Display, sans-serif' }}
-              >
-                Loading products...
-              </p>
-            </div>
-          </div>
-        ) : error ? (
-          <div className="flex justify-center items-center py-20">
-            <div className="text-center max-w-sm">
-              <p
-                className="text-[13px] text-[#999] mb-4"
-                style={{ fontFamily: 'Clash Display, sans-serif' }}
-              >
-                {error}
-              </p>
-              <button
-                onClick={() => window.location.reload()}
-                className="text-[10px] uppercase tracking-[0.2em] text-[#111] border-b border-[#111] pb-1 hover:text-[#555] transition-colors"
-                style={{ fontFamily: 'Clash Display, sans-serif' }}
-              >
-                Retry
-              </button>
-            </div>
-          </div>
-        ) : visibleProducts.length === 0 ? (
-          <div className="flex justify-center items-center py-20">
-            <p
-              className="text-[13px] text-[#999]"
-              style={{ fontFamily: 'Clash Display, sans-serif' }}
-            >
-              No products available yet
-            </p>
-          </div>
+        {loading || error || !visibleProducts.length ? (
+          <Lookbook loading={loading} onRetry={() => setRetry(n => n + 1)} />
         ) : (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">

@@ -2,7 +2,7 @@ const origin = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 const BASE_URL = origin.endsWith('/api') ? origin : origin + '/api'
 
 // Cache configuration
-const CACHE_PREFIX = 'wc_cache_v2:'
+const CACHE_PREFIX = 'wc_cache_v3:'
 const CACHE_TTL_MS = Number(import.meta.env.VITE_WC_CACHE_TTL_MS) || 1000 * 60 * 30 // 30 minutes
 
 const getHeaders = () => ({
@@ -20,7 +20,7 @@ const getCache = (key) => {
       return null
     }
     return data
-  } catch (err) {
+  } catch {
     return null
   }
 }
@@ -28,7 +28,7 @@ const getCache = (key) => {
 const setCache = (key, data) => {
   try {
     localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }))
-  } catch (err) {
+  } catch {
     // ignore
   }
 }
@@ -86,6 +86,7 @@ export const fetchCategories = async (params = {}, { force = false } = {}) => {
   const response = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error(`Error: ${response.status}`)
   const data = await response.json()
+  if (!Array.isArray(data)) throw new Error('Invalid category response')
   setCache(cacheKey, data)
   return data
 }
@@ -97,7 +98,7 @@ export const clearWcCache = (pattern) => {
         localStorage.removeItem(k)
       }
     })
-  } catch (err) {
+  } catch {
     // ignore
   }
 }

@@ -3,17 +3,6 @@ import { Link } from 'react-router-dom'
 import { ArrowForwardOutlined } from '@mui/icons-material'
 import { fetchCategories } from '../api/Woocommerce'
 
-/**
- * CLEAN + MOBILE FRIENDLY
- * Fetches REAL WooCommerce categories from:
- * kayvogue.local.com (via your existing fetchCategories helper)
- *
- * Expected helper:
- * fetchCategories(params)
- * -> should call /wp-json/wc/v3/products/categories
- */
-
-// fallback images (replace with better category banners anytime)
 import img1 from '../../src/assets/show1.jpg'
 import img2 from '../../src/assets/show2.jpg'
 import img3 from '../../src/assets/show3.jpg'
@@ -21,6 +10,20 @@ import img4 from '../../src/assets/show4.jpg'
 import img5 from '../../src/assets/hd12.jpg'
 import img6 from '../../src/assets/hd14.jpg'
 import img7 from '../../src/assets/hd15.jpg'
+
+import hoodie from '../assets/hd2.jpg'
+import sweats from '../assets/sw17.jpg'
+import joggers from '../assets/jg15.jpg'
+import shorts from '../assets/short.webp'
+import tees from '../assets/newblack.jpg'
+
+const looks = [
+  ['Hoodies', hoodie], ['Sweatshirts', sweats], ['Joggers', joggers],
+  ['Shorts', shorts], ['Roundnecks', tees],
+].map(([name, image]) => ({
+  id: name, name, image, fallbackImage: image, count: 'Explore',
+  to: '/category/' + name.toLowerCase(),
+}))
 
 const FALLBACK_IMAGES = [img1, img2, img3, img4, img5, img6, img7]
 
@@ -108,6 +111,7 @@ export default function Categories({
   showViewAll = false,
   viewAllPath = '/shop',
   compact = false,
+  lookbook = false,
   activeCategory = null,
   onSelect = null,
 }) {
@@ -149,13 +153,15 @@ export default function Categories({
     loadCategories()
   }, [])
 
+  const fallback = lookbook && !categories.length
+  const source = fallback ? looks : categories
   const visibleCategories = useMemo(
-    () => (Number.isFinite(maxItems) ? categories.slice(0, maxItems) : categories),
-    [categories, maxItems]
+    () => (Number.isFinite(maxItems) ? source.slice(0, maxItems) : source),
+    [source, maxItems]
   )
   const hero = useMemo(() => visibleCategories.slice(0, 2), [visibleCategories])
   const grid = useMemo(() => visibleCategories.slice(2), [visibleCategories])
-  const hasMore = categories.length > visibleCategories.length
+  const hasMore = fallback || categories.length > visibleCategories.length
 
   const pillButton = (item) => {
     const active = activeCategory === item.slug
@@ -225,14 +231,14 @@ export default function Categories({
       <div className="mb-8 h-px bg-black/10" />
 
       {/* Error */}
-      {error && (
+      {error && !fallback && (
         <div className="py-20 text-center">
           <p className="text-sm text-black/50">{error}</p>
         </div>
       )}
 
       {/* Loading */}
-      {loading && !error && (
+      {loading && !fallback && !error && (
         <>
           {/* Desktop */}
           <div className="hidden gap-3 md:grid">
@@ -241,7 +247,7 @@ export default function Categories({
               <Skeleton tall />
             </div>
 
-            <div className="grid grid-cols-3 gap-3 lg:grid-cols-5">
+            <div className="grid grid-cols-3 gap-3">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Skeleton key={i} />
               ))}
@@ -258,7 +264,7 @@ export default function Categories({
       )}
 
       {/* Content */}
-      {!loading && !error && categories.length > 0 && (
+      {source.length > 0 && (
         <>
           {/* Desktop */}
           <div className="hidden flex-col gap-3 md:flex">
@@ -275,7 +281,7 @@ export default function Categories({
             )}
 
             {grid.length > 0 && (
-              <div className="grid grid-cols-3 gap-3 lg:grid-cols-5">
+              <div className="grid grid-cols-3 gap-3">
                 {grid.map((item) => (
                   <CategoryCard
                     key={item.id}
@@ -319,7 +325,7 @@ export default function Categories({
       )}
 
       {/* Empty */}
-      {!loading && !error && categories.length === 0 && (
+      {!loading && !error && source.length === 0 && (
         <div className="py-20 text-center">
           <p
             style={{

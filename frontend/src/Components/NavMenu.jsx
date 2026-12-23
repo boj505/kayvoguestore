@@ -11,7 +11,7 @@ import {
   MenuOutlined,
   KeyboardArrowDownOutlined,
 } from '@mui/icons-material'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
 import Cart from './Cart'
 import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/useWishlist'
@@ -29,8 +29,8 @@ const NAV_LINKS = [
 ]
 
 const ANNOUNCEMENTS = [
-  'Free delivery on orders above 80k',
-  'Genz exclusive',
+  'Free delivery on orders above ₦80,000',
+  'Handpicked thrift · Nigeria',
   'Premium quality, affordable prices',
 ]
 
@@ -208,7 +208,7 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
   return (
     <>
       {/* Click-away backdrop */}
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -219,7 +219,7 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
       />
 
       {/* Full-viewport panel */}
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1,  y: 0  }}
         exit={{ opacity: 0,     y: -8 }}
@@ -373,7 +373,7 @@ const MegaMenu = ({ categories, featuredProducts, onClose, onPanelEnter, onPanel
             <CloseOutlined style={{ fontSize: 13 }} /> Close
           </button>
         </div>
-      </motion.div>
+      </Motion.div>
     </>
   )
 }
@@ -390,7 +390,7 @@ const SearchOverlay = ({ onClose }) => {
 
   useEffect(() => {
     const t = setTimeout(() => inputRef.current?.focus(), 80)
-    try { setRecent(JSON.parse(localStorage.getItem('recentSearches') || '[]')) } catch {}
+    try { setRecent(JSON.parse(localStorage.getItem('recentSearches') || '[]')) } catch { /* Search remains usable without browser storage. */ }
     const esc = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', esc)
     return () => { clearTimeout(t); window.removeEventListener('keydown', esc) }
@@ -405,13 +405,13 @@ const SearchOverlay = ({ onClose }) => {
     try {
       const updated = [q, ...recent.filter(s => s !== q)].slice(0, 8)
       localStorage.setItem('recentSearches', JSON.stringify(updated))
-    } catch {}
+    } catch { /* Search remains usable without browser storage. */ }
     onClose()
     navigate(`/shop?${params.toString()}`)
   }, [location.search, recent, navigate, onClose])
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -441,7 +441,7 @@ const SearchOverlay = ({ onClose }) => {
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10.5px] tracking-[0.3em] uppercase text-black/30" style={clash}>Recent searches</span>
               <button
-                onClick={() => { try { localStorage.removeItem('recentSearches') } catch {} setRecent([]) }}
+                onClick={() => { try { localStorage.removeItem('recentSearches') } catch { /* Search remains usable without browser storage. */ } setRecent([]) }}
                 className="text-[10px] tracking-[0.18em] uppercase text-black/25 hover:text-black/55 transition-colors"
                 style={clash}
               >
@@ -484,7 +484,7 @@ const SearchOverlay = ({ onClose }) => {
           Press Enter to search · Esc to close
         </span>
       </div>
-    </motion.div>
+    </Motion.div>
   )
 }
 
@@ -515,7 +515,7 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
 
   return (
     <>
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -524,7 +524,7 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
         onClick={onClose}
       />
 
-      <motion.div
+      <Motion.div
         initial={{ x: '-100%' }}
         animate={{ x: 0 }}
         exit={{ x: '-100%' }}
@@ -558,18 +558,18 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
               <span className="text-[15px] tracking-[0.1em] uppercase text-[#111] group-hover:opacity-50 transition-opacity" style={clash}>
                 Shop
               </span>
-              <motion.span
+              <Motion.span
                 animate={{ rotate: shopOpen ? 180 : 0 }}
                 transition={{ duration: 0.22 }}
                 className="text-black/30"
               >
                 <KeyboardArrowDownOutlined style={{ fontSize: 22 }} />
-              </motion.span>
+              </Motion.span>
             </button>
 
             <AnimatePresence initial={false}>
               {shopOpen && (
-                <motion.div
+                <Motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
@@ -640,14 +640,14 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
                       </>
                     )}
                   </div>
-                </motion.div>
+                </Motion.div>
               )}
             </AnimatePresence>
           </div>
 
           {/* Secondary links */}
           {SECONDARY.map(({ label, to }, i) => (
-            <motion.div
+            <Motion.div
               key={label}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
@@ -663,12 +663,12 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
                 </span>
                 <ArrowForwardOutlined style={{ fontSize: 16 }} className="text-black/20" />
               </button>
-            </motion.div>
+            </Motion.div>
           ))}
         </div>
 
         {/* Footer */}
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.32 }}
@@ -685,8 +685,8 @@ const MobileMenu = ({ categories, onClose, isLoggedIn }) => {
             <PersonOutlineOutlined style={{ fontSize: 18, color: 'rgba(255,255,255,0.45)' }} />
           </button>
           <p className="text-[8.5px] tracking-[0.22em] uppercase text-black/20" style={clash}>© 2025 KayVogue</p>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
     </>
   )
 }
@@ -784,14 +784,11 @@ const NavMenu = () => {
   }, [])
 
   // ── Colour ────────────────────────────────────────────────────────
-  const isHero  = !scrolled && location.pathname === '/'
-  const navBg   = scrolled
-    ? 'bg-white/96 backdrop-blur-2xl border-b border-black/[0.055] shadow-[0_1px_0_rgba(0,0,0,0.04)]'
-    : isHero
-      ? 'bg-transparent'
-      : 'bg-white border-b border-black/[0.055]'
-  const tx      = isHero ? 'text-white'    : 'text-[#111]'
-  const txMuted = isHero ? 'text-white/60' : 'text-black/42'
+  const navBg = scrolled
+    ? 'bg-white/96 backdrop-blur-2xl border-b border-black/[0.055] shadow-sm'
+    : 'bg-white border-b border-black/[0.055]'
+  const tx = 'text-[#111]'
+  const txMuted = 'text-black/75'
 
   const isActive = (to) =>
     location.pathname === to || location.pathname.startsWith(to + '/')
@@ -812,17 +809,17 @@ const NavMenu = () => {
         style={{ height: ANNOUNCE_H }}
       >
         <AnimatePresence mode="wait">
-          <motion.p
+          <Motion.p
             key={announcement}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.3 }}
-            className="text-[10.5px] sm:text-[11px] tracking-[0.28em] uppercase text-white/55 text-center px-4"
+            className="text-[10.5px] sm:text-[11px] tracking-[0.28em] uppercase text-white/90 text-center px-4"
             style={clash}
           >
             {ANNOUNCEMENTS[announcement]}
-          </motion.p>
+          </Motion.p>
         </AnimatePresence>
       </div>
 
@@ -851,7 +848,7 @@ const NavMenu = () => {
             className={`${tx} opacity-90 hover:opacity-55 transition-opacity duration-300
               absolute left-1/2 -translate-x-1/2
               md:static md:translate-x-0 md:left-auto`}
-            style={{ ...logo, fontSize: 'clamp(1.65rem, 2.8vw, 2.05rem)', letterSpacing: '-0.015em' }}
+            style={{ ...clash, fontWeight: 600, fontSize: 'clamp(1.55rem, 2.35vw, 2.15rem)', letterSpacing: '-0.055em' }}
           >
             KayVogue
           </Link>
@@ -859,7 +856,7 @@ const NavMenu = () => {
           {/* Desktop nav — absolutely centred */}
           <nav
             aria-label="Main navigation"
-            className="hidden md:flex items-center gap-8 lg:gap-10 absolute left-1/2 -translate-x-1/2"
+            className="hidden md:flex items-center gap-4 lg:gap-10 absolute left-1/2 -translate-x-1/2"
           >
             {NAV_LINKS.map(link =>
               link.hasMega ? (
@@ -888,13 +885,13 @@ const NavMenu = () => {
                     style={clash}
                   >
                     {link.label}
-                    <motion.span
+                    <Motion.span
                       animate={{ rotate: megaOpen ? 180 : 0 }}
                       transition={{ duration: 0.2 }}
                       className="inline-flex opacity-50"
                     >
                       <KeyboardArrowDownOutlined style={{ fontSize: 15 }} />
-                    </motion.span>
+                    </Motion.span>
                   </button>
                 </div>
               ) : (
