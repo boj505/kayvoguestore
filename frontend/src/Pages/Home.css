@@ -70,7 +70,8 @@
 .campaign-copy h1 { animation-delay: .08s !important }
 .campaign-copy .campaign-desc { animation-delay: .16s !important }
 @keyframes campaign-in { from { opacity: 0; transform: translateY(18px) } }
-.campaign-links { display: flex; align-items: center; gap: 28px; margin-top: 30px }
+.campaign-links { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 30px }
+.campaign-links a { flex: none; white-space: nowrap }
 .campaign-links a:first-child {
   gap: 24px;
   padding: 17px 24px;
@@ -148,7 +149,7 @@
   .campaign-frame { object-position: 83% top }
   .campaign-frame:not(:first-child) { width: 100%; mask-image: none; object-position: center top }
   .campaign::after { background: linear-gradient(0deg,#080807ed,#0808078a 42%,transparent 80%) }
-  .campaign-copy { margin: 0 }
+  .campaign-copy { margin: 0; min-width: 0; width: 100% }
   .campaign h1 { font-size: clamp(54px,14.8vw,84px); margin: 15px 0 }
   .campaign-label { font-size: 12px }
   .campaign-desc { font-size: 16px; max-width: 330px }
@@ -161,10 +162,13 @@
   .store-home #categories h3 { font-size: clamp(17px,4.7vw,26px) !important }
   .home-joggers { padding-block: 35px }
 }
+@media(max-width:420px){
+  .campaign-links { gap: 8px clamp(10px, 4vw, 16px) }
+  .campaign-links a { font-size: clamp(13px, 3.65vw, 15px); letter-spacing: 0; text-transform: none; min-height: 44px }
+  .campaign-links a:first-child { padding: 12px clamp(10px, 3vw, 14px); gap: 6px }
+  .campaign-links a:last-child { border: 0; text-decoration: underline; text-underline-offset: 5px }
+}
 @media(max-width:370px){
-  .campaign-links { gap: 12px }
-  .campaign-links a { font-size: 12px }
-  .campaign-links a:first-child { padding: 13px 10px }
   .campaign-controls .campaign-track { width: 24px }
 }
 @media(prefers-reduced-motion:reduce){
