@@ -62,7 +62,8 @@ module.exports = function catalog(app, keyHash, site) {
         photo.src = '/api/catalog-images/' + id
       }
     }
-    snapshot = { time: Date.now(), products, categories: [...categories.values()], photos }
+    snapshot = { time: Date.now(), products, categories: [...categories.values()], photos,
+      paystack: req.body.paystack === true, currency: req.body.currency }
     res.json({ products: products.length, images: photos.size })
   })
 
@@ -78,7 +79,40 @@ module.exports = function catalog(app, keyHash, site) {
       : { synced: false })
   })
 
-  // Use a fresh push only for public catalog reads. All other requests use WooCommerce directly.
+  // Read-only estimate. Only WooCommerce can reserve stock and accept an order.
+  app.post('/api/checkout-review', express.json({limit: '32kb'}), (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    if (!active() || snapshot.currency !== 'NGN') {
+      return res.status(503).json({message: 'Stock updates are unavailable. Please retry before paying.'})
+    }
+    const {state, lines} = req.body || {}
+    if (typeof state !== 'string' || !/^[A-Za-z ]{3,24}$/.test(state) ||
+        !Array.isArray(lines) || !lines.length || lines.length > 240) return res.sendStatus(400)
+    const fee = state === 'Lagos' ? 1200 : state === 'FCT' ? 1500 : 1800
+    const seen = new Set()
+    const items = []
+    let total = fee
+    for (const line of lines) {
+      const {product_id, variation_id, quantity} = line || {}
+      const product = snapshot.products.find(p => p.id === product_id)
+      const option = product?.type === 'variable'
+        ? product.variations?.find(v => v.id === variation_id)
+        : product?.type === 'simple' && variation_id == null ? product : null
+      if (!option?.available || product.stock_status !== 'instock' || seen.has(option.id) ||
+          !Number.isSafeInteger(quantity) || quantity < 1 || (option.single && quantity > 1) ||
+          (option.stock != null && quantity > option.stock) ||
+          !Number.isFinite(+option.price) || +option.price <= 0) {
+        return res.status(409).json({message: 'This selection is no longer available. Please check your bag.'})
+      }
+      seen.add(option.id)
+      const amount = Number(option.price) * quantity
+      items.push({product_id, variation_id, quantity, color:option.color, size:option.size, total:amount})
+      total += amount
+    }
+    res.json({items, fee, total, paystack:snapshot.paystack})
+  })
+
+  // Use a fresh push for public catalog reads.
   app.get(['/api/products','/api/products/:id'], (req, res, next) => {
     if (!active()) return next()
     res.set('X-Catalog-Source','wordpress-sync')

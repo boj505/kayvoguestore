@@ -2,6 +2,20 @@ export function checkoutLink() {
   return '/checkout'
 }
 
+export async function reviewBag(cart, state) {
+  const lines = cart.map(({id, variationId, qty}) =>
+    ({product_id:id, variation_id:variationId || undefined, quantity:qty}))
+  const response = await fetch('/api/checkout-review', {
+    method:'POST', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(20000),
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({lines,state})
+  })
+  const result = await response.json().catch(() => null)
+  if (!response.ok || !Array.isArray(result?.items)) {
+    throw new Error(result?.message || 'Unable to check your bag. Please retry.')
+  }
+  return result
+}
+
 export function optionsLink(item) {
   return item.type === 'variable' ? '/product/' + item.id : null
 }

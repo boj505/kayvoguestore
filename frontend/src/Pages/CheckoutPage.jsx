@@ -1,5 +1,5 @@
 import { customer } from '../api/customer'
-import { orderLine } from '../api/checkout'
+import { orderLine, reviewBag } from '../api/checkout'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -320,13 +320,18 @@ const CheckoutPage = () => {
 
   const goNext = async (e) => {
     e.preventDefault()
+    if (isSubmitting) return
     const errs = step === 1 ? validateStep1() : validateStep2()
     if (Object.keys(errs).length) { setErrors(errs); return }
     setErrors({})
     if (step === 2) {
       setIsSubmitting(true)
       try {
-        const result = await customer('review', buildWooPayload(), token)
+        const result = await reviewBag(cart, form.state)
+        if (result.total !== totalPayable || result.fee !== deliveryFee ||
+            result.items.some((row, i) => row.total !== Number(cart[i]?.price) * cart[i]?.qty)) {
+          throw new Error('Prices have changed. Please check your bag before paying.')
+        }
         if (result.items.length !== cart.length || result.items.some((row, i) =>
           row.product_id !== cart[i].id || row.quantity !== cart[i].qty ||
           (cart[i].variationId && (row.variation_id !== cart[i].variationId ||
@@ -345,6 +350,7 @@ const CheckoutPage = () => {
   }
 
   const goBack = () => {
+    if (isSubmitting) return
     setStep(s => Math.max(s - 1, 1))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -657,6 +663,7 @@ const CheckoutPage = () => {
                       <select
                         value={form.state}
                         onChange={set('state')}
+                        disabled={isSubmitting}
                         className={`${inputCls} ${errors.state ? 'border-red-400' : ''} bg-white`}
                       >
                         <option value="">Select state</option>
@@ -753,7 +760,7 @@ const CheckoutPage = () => {
                     </div>
 
                     {quote && <div className="mb-6 text-sm space-y-2">
-                      <p className="font-semibold">Verified order summary</p>
+                      <p className="font-semibold">Order summary</p>
                       {quote.items.map((item,i) => <p key={item.variation_id || item.product_id}>
                         {cart[i]?.name} · {item.color} · Size {item.size} × {item.quantity} · {fmt(item.total)}
                       </p>)}

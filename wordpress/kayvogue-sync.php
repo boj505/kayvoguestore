@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KayVogue Catalog Sync
  * Description: Sends the public WooCommerce catalog to the KayVogue storefront on activation, after edits and every ten minutes via WP-Cron.
- * Version: 1.3.0
+ * Version: 1.3.1
  */
 defined('ABSPATH') || exit;
 
@@ -54,6 +54,9 @@ function kv_catalog_push() {
                 'price'=>$p->get_price(), 'regular_price'=>$p->get_regular_price(),
                 'sale_price'=>$p->get_sale_price(), 'on_sale'=>$p->is_on_sale(),
                 'featured'=>$p->is_featured(), 'stock_status'=>$p->get_stock_status(),
+                'available'=>$p->is_purchasable() && $p->is_in_stock(),
+                'stock'=>$p->managing_stock() ? $p->get_stock_quantity() : null,
+                'single'=>$p->is_sold_individually(),
                 'average_rating'=>$p->get_average_rating(), 'rating_count'=>$p->get_rating_count(),
                 'description'=>wp_strip_all_tags(strip_shortcodes($p->get_description())),
                 'short_description'=>wp_strip_all_tags(strip_shortcodes($p->get_short_description())),
@@ -69,7 +72,8 @@ function kv_catalog_push() {
                         'id'=>$child, 'color'=>$attrs['color'] ?? $attrs['pa_color'] ?? '',
                         'size'=>$attrs['size'] ?? $attrs['pa_size'] ?? '',
                         'price'=>$v->get_price(), 'available'=>$v->is_in_stock() && $v->is_purchasable(),
-                        'stock'=>$v->managing_stock() ? $v->get_stock_quantity() : null
+                        'stock'=>$v->managing_stock() ? max(0, $v->get_stock_quantity() - wc_get_held_stock_quantity($v)) : null,
+                        'single'=>$v->is_sold_individually()
                     ];
                 }
             }
@@ -82,7 +86,8 @@ function kv_catalog_push() {
     $response = wp_remote_post('https://kayvogue-api.onrender.com/api/catalog-sync', [
         'timeout'=>55, 'redirection'=>0, 'sslverify'=>true,
         'headers'=>['Authorization'=>require __DIR__ . '/access.php', 'Content-Type'=>'application/json'],
-        'body'=>wp_json_encode(['site'=>$site, 'products'=>$products])
+        'body'=>wp_json_encode(['site'=>$site, 'products'=>$products,
+            'currency'=>get_woocommerce_currency(), 'paystack'=>(bool)kv_paystack_key()])
     ]);
     if (is_wp_error($response)) return 'Sync failed: ' . $response->get_error_message();
     $status = wp_remote_retrieve_response_code($response);
@@ -106,6 +111,7 @@ add_filter('cron_schedules', function($schedules) {
 });
 add_action('kv_sync_tick', 'kv_run_sync');
 add_action('kv_sync_change', 'kv_run_sync');
+add_action('update_option_woocommerce_paystack_settings', 'kv_queue_sync');
 register_activation_hook(__FILE__, function() {
     if (!wp_next_scheduled('kv_sync_tick')) wp_schedule_event(time(), 'kv_ten_minutes', 'kv_sync_tick');
     kv_run_sync();

@@ -18,7 +18,7 @@ test('only authenticated public product snapshots can replace the catalog', asyn
     images: [{ mime: 'image/jpeg', bytes: Buffer.from('test photo').toString('base64') }] }
   const push = (products, authorization = token) => call('catalog-sync', {
     method: 'POST', headers: { authorization, 'Content-Type':'application/json' },
-    body: JSON.stringify({ site, products })
+    body: JSON.stringify({ site, products, currency:'NGN', paystack:true })
   })
   assert.equal((await call('products')).status, 404)
   assert.equal((await push([product], 'wrong')).status, 403)
@@ -33,6 +33,24 @@ test('only authenticated public product snapshots can replace the catalog', asyn
   assert.equal(await (await call(row.images[0].src.slice(5))).text(), 'test photo')
   assert.equal((await push([])).status, 200)
   assert.equal((await call('products/42')).status, 404)
+  const line = { product_id:42, variation_id:43, quantity:1 }
+  const review = lines => call('checkout-review', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({lines, state:'Lagos', total:1})
+  })
+  await push([{...product, type:'variable', stock_status:'instock',
+    variations:[{id:43,available:true,price:'16500',stock:1,color:'Oat',size:'M'}]}])
+  const result = await (await review([line])).json()
+  assert.equal(result.total,17700)
+  assert.equal(result.paystack,true)
+  assert.equal(result.items[0].color,'Oat')
+  assert.equal(result.items[0].size,'M')
+  for (const lines of [[line,line],[{...line,quantity:2}],[{...line,quantity:0}],
+    [{...line,product_id:43}],[{...line,variation_id:44}]]) {
+    assert.equal((await review(lines)).status,409)
+  }
+  t.mock.method(Date,'now',()=>Number.MAX_SAFE_INTEGER)
+  assert.equal((await review([line])).status,503)
 })
 
 test('the production origin is accepted even with the legacy Render setting', async t => {

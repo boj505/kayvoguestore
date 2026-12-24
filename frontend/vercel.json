@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/checkout-review",
+      "destination": "https://kayvogue-api.onrender.com/api/checkout-review"
+    },
+    {
       "source": "/api/proxy-image",
       "destination": "https://kayvogue-api.onrender.com/api/proxy-image"
     },

@@ -1,7 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { checkoutLink, variationOf, orderLine } from '../src/api/checkout.js'
+import { checkoutLink, variationOf, orderLine, reviewBag } from '../src/api/checkout.js'
+
+test('Payment review stays on the storefront and excludes personal details', async t => {
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, '/api/checkout-review')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.credentials, 'omit')
+    assert.deepEqual(JSON.parse(options.body), {state:'Lagos',lines:[
+      {product_id:58,variation_id:294,quantity:1}
+    ]})
+    return Response.json({items:[],total:17700})
+  })
+  const result = await reviewBag([{id:58,variationId:294,qty:1,email:'test@example.com'}], 'Lagos')
+  assert.equal(result.total,17700)
+})
 
 const catalog = JSON.parse(readFileSync(new URL('../src/api/preview.json', import.meta.url)))
 test('Each WooCommerce color and size resolves to its own order line', () => {
