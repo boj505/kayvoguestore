@@ -5,7 +5,7 @@ import { colorsOf, productPath } from '../utils/variants'
 import { optionsLink } from '../api/checkout'
 import Lookbook from './Lookbook'
 import React, { useRef, useEffect, useState, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { fetchProducts, fetchCategories } from '../api/Woocommerce'
 import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/useWishlist'
@@ -207,6 +207,7 @@ const ProductCard = ({ product }) => {
   const [bagAdded,   setBagAdded]   = useState(false)
   const [selected, setSelected] = useState(0)
   const colors = colorsOf(product)
+  const navigate = useNavigate()
   const path = productPath(product, colors[selected])
   const [touched,    setTouched]    = useState(false)   // mobile tap reveal
   const [imgError,   setImgError]   = useState(false)
@@ -217,7 +218,7 @@ const ProductCard = ({ product }) => {
   const handleBag = (e) => {
     e.preventDefault()
     e.stopPropagation()
-    if (optionsLink(product)) return window.location.assign(path)
+    if (optionsLink(product)) return navigate(path)
     addToCart?.({
       synced: product.synced,
       id:       product.id,

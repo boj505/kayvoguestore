@@ -2,11 +2,11 @@
 /**
  * Plugin Name: KayVogue Catalog Sync
  * Description: Sends the public WooCommerce catalog to the KayVogue storefront on activation, after edits and every ten minutes via WP-Cron.
- * Version: 1.3.1
+ * Version: 2.1.0
  */
 defined('ABSPATH') || exit;
 
-function kv_public_photos($product) {
+function kv_public_photos($product, $local) {
     $images = [];
     $uploads = realpath(wp_get_upload_dir()['basedir']);
     if (!$uploads) return [];
@@ -19,6 +19,13 @@ function kv_public_photos($product) {
         if (!$path || strpos($path, $uploads . DIRECTORY_SEPARATOR) !== 0 || !is_readable($path)) continue;
         $mime = wp_get_image_mime($path);
         if (!in_array($mime, ['image/jpeg','image/png','image/webp'], true) || filesize($path) > 512000) continue;
+        if ($local) {
+            $images[] = [
+                'src'=>wp_make_link_relative(wp_get_attachment_url($id)),
+                'thumbnail'=>'/api/catalog-images/' . hash_file('sha256', $path)
+            ];
+            continue;
+        }
         $images[] = ['mime' => $mime, 'bytes' => base64_encode(file_get_contents($path))];
     }
     return $images;
@@ -29,6 +36,12 @@ function kv_catalog_push() {
     if (!is_file(__DIR__ . '/access.php')) return 'Install the private KayVogue package.';
     $site = untrailingslashit(home_url());
     if ($site !== 'https://kayvoguestores.lovestoblog.com') return 'This package is for the KayVogue store only.';
+    $products = kv_catalog_rows(false);
+    if (!is_array($products)) return $products;
+    return kv_publish_rows($site, $products);
+}
+
+function kv_catalog_rows($local) {
     $products = [];
     $bytes = 0;
     $page = 1;
@@ -60,7 +73,7 @@ function kv_catalog_push() {
                 'average_rating'=>$p->get_average_rating(), 'rating_count'=>$p->get_rating_count(),
                 'description'=>wp_strip_all_tags(strip_shortcodes($p->get_description())),
                 'short_description'=>wp_strip_all_tags(strip_shortcodes($p->get_short_description())),
-                'attributes'=>$attributes, 'categories'=>$cats, 'images'=>kv_public_photos($p)
+                'attributes'=>$attributes, 'categories'=>$cats, 'images'=>kv_public_photos($p, $local)
             ];
             if ($p->is_type('variable')) {
                 $row['variations'] = [];
@@ -83,6 +96,10 @@ function kv_catalog_push() {
         }
     } while (count($batch) === 25);
 
+    return $products;
+}
+
+function kv_publish_rows($site, $products) {
     $response = wp_remote_post('https://kayvogue-api.onrender.com/api/catalog-sync', [
         'timeout'=>55, 'redirection'=>0, 'sslverify'=>true,
         'headers'=>['Authorization'=>require __DIR__ . '/access.php', 'Content-Type'=>'application/json'],
@@ -121,6 +138,7 @@ register_deactivation_hook(__FILE__, function() {
     wp_clear_scheduled_hook('kv_sync_change');
 });
 function kv_queue_sync() {
+    delete_transient('kv_front_catalog');
     if (!wp_next_scheduled('kv_sync_change')) wp_schedule_single_event(time()+5, 'kv_sync_change');
 }
 foreach (['woocommerce_update_product','woocommerce_new_product','woocommerce_delete_product',
@@ -141,3 +159,4 @@ add_action('admin_menu', function() {
     });
 });
 require_once __DIR__ . '/customer.php';
+require_once __DIR__ . '/storefront.php';

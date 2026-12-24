@@ -1,8 +1,6 @@
+import { customer } from './customer'
 import { useSyncExternalStore } from 'react'
 import { previews, selectCatalog } from './preview'
-
-const origin = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
-const BASE_URL = origin.endsWith('/api') ? origin : origin + '/api'
 
 // All storefront sections share one refresh. WooCommerce checks inventory again at checkout.
 let catalog = previews
@@ -17,23 +15,14 @@ const snapshot = () => catalog
 export const useCatalog = () => useSyncExternalStore(subscribe, snapshot)
 
 async function download() {
-  const rows = []
-  for (let page = 1; ; page++) {
-    const response = await fetch(BASE_URL + '/products?status=publish&per_page=100&page=' + page, {
-      signal: AbortSignal.timeout(30000),
-    })
-    if (!response.ok) throw new Error('Catalog unavailable')
-    const batch = await response.json()
-    if (!Array.isArray(batch)) throw new Error('Invalid catalog')
-    // The sync plugin sends 300px thumbnails. Reuse the high-resolution original
-    // only while its content-addressed thumbnail still matches WordPress.
-    for (const product of batch) {
-      const local = previews.find(p => p.id === product.id && p.thumbnail === product.images?.[0]?.src)
-      if (local) product.images[0] = local.images[0]
-      rows.push(product)
-    }
-    if (batch.length < 100) return rows
+  const rows = await customer('catalog')
+  if (!Array.isArray(rows)) throw new Error('Invalid catalog')
+  for (const product of rows) {
+    product.synced = true
+    const local = previews.find(p => p.id === product.id && p.thumbnail === product.images?.[0]?.thumbnail)
+    if (local) product.images[0] = local.images[0]
   }
+  return rows
 }
 
 function refresh(force) {

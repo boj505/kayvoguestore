@@ -202,7 +202,7 @@ const Register = () => {
     setLoading(true)
     try {
       const result = await customer('register', {name:name.trim(), email:email.trim(), password})
-      login(result.user, result.token)
+      login(result.user)
       navigate(location.state?.from?.pathname || '/profile', { replace: true })
     } catch (err) {
       setError(err.message)

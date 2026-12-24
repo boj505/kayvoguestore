@@ -50,8 +50,8 @@ const Profile = () => {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    if (!await logout()) return
     navigate('/login', { replace: true })
   }
 

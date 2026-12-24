@@ -16,8 +16,8 @@ export default function ForgotPassword() {
     setBusy(true)
     try {
       const result = await customer(key ? 'reset' : 'forgot', {...fields, key, login:params.get('login')})
-      if (key && result.user && result.token) {
-        login(result.user,result.token)
+      if (key && result.user) {
+        login(result.user)
         navigate('/profile',{replace:true})
         return
       }

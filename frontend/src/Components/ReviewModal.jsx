@@ -1,3 +1,4 @@
+import { Link as StoreLink } from 'react-router-dom'
 import React, { useState } from 'react'
 import { StarRounded, CloseOutlined } from '@mui/icons-material'
 import { useAuth } from '../context/AuthContext'
@@ -75,12 +76,11 @@ const ReviewModal = ({ isOpen, onClose, onSubmit }) => {
             <h2 className="text-2xl font-semibold mb-2">Sign In Required</h2>
             <p className="text-gray-600 mb-6">You must be logged in to write a review.</p>
             
-            <a 
-              href="/login" 
+            <StoreLink to="/login"
               className="block w-full bg-black text-white text-center py-3 rounded font-medium hover:bg-gray-800 transition-colors mb-3"
             >
               Sign In
-            </a>
+            </StoreLink>
             <button
               onClick={onClose}
               className="w-full border border-gray-300 text-gray-700 py-3 rounded font-medium hover:bg-gray-50 transition-colors"

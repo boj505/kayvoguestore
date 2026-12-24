@@ -33,7 +33,7 @@ function App() {
     <AuthProvider>
       <WishlistProvider>
     <CartProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={window.location.hostname === 'kayvoguestores.lovestoblog.com' ? '/kayvogue' : '/'}>
         <Toaster position="top-right" richColors />
         <MoveToTop />
         <Routes>

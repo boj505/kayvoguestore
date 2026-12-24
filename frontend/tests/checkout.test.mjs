@@ -1,17 +1,43 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { checkoutLink, variationOf, orderLine, reviewBag } from '../src/api/checkout.js'
+import { checkoutLink, checkoutDetails, variationOf, orderLine, reviewBag } from '../src/api/checkout.js'
+import { customer } from '../src/api/customer.js'
+
+test('Sign in and order submission use the storefront with no external redirects', async t => {
+  const actions = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, '/index.php?kv_customer=1')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.credentials, 'same-origin')
+    actions.push(JSON.parse(options.body).action)
+    return Response.json({success:true,data:{id:1}})
+  })
+  await customer('login', {email:'test@example.com',password:'dummy'})
+  await customer('submit', {reference:'offline-test'}, true)
+  assert.deepEqual(actions,['login','submit'])
+})
+
+test('Delivery details are scoped to the signed-in buyer and can be edited', () => {
+  const buyer = {email:'test@example.com', firstName:'Kay', lastName:'Test', phone:'08000000000',
+    delivery:{state:'Lagos',city:'Ikeja',address:'1 Test Lane'}}
+  const details = checkoutDetails(buyer)
+  assert.equal(details.address,'1 Test Lane')
+  assert.equal(details.phone,buyer.phone)
+  details.address='Another address'
+  assert.equal(buyer.delivery.address,'1 Test Lane')
+  assert.equal(checkoutDetails(null).address,'')
+})
 
 test('Payment review stays on the storefront and excludes personal details', async t => {
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.equal(url, '/api/checkout-review')
+    assert.equal(url, '/index.php?kv_customer=1')
     assert.equal(options.redirect, 'error')
-    assert.equal(options.credentials, 'omit')
-    assert.deepEqual(JSON.parse(options.body), {state:'Lagos',lines:[
+    assert.equal(options.credentials, 'same-origin')
+    assert.deepEqual(JSON.parse(options.body), {action:'review',signedIn:false,billing:{state:'Lagos'},line_items:[
       {product_id:58,variation_id:294,quantity:1}
     ]})
-    return Response.json({items:[],total:17700})
+    return Response.json({success:true,data:{items:[],total:17700}})
   })
   const result = await reviewBag([{id:58,variationId:294,qty:1,email:'test@example.com'}], 'Lagos')
   assert.equal(result.total,17700)

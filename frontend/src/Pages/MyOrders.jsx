@@ -346,16 +346,16 @@ const OrderCard = ({ order, products, index }) => {
 /* ─────────────────────────── Main ─────────────────────────── */
 
 const MyOrders = () => {
-  const { token, loading: authLoading } = useAuth()
+  const { isLoggedIn, loading: authLoading } = useAuth()
   const [orders, setOrders]     = useState([])
   const [products, setProducts] = useState({})
   const [loading, setLoading]   = useState(true)
   const [notice, setNotice]     = useState('')
 
   const loadOrders = useCallback(async () => {
-    if (!token) return
+    if (!isLoggedIn) return
     try {
-      const rows = await customer('orders', {}, token)
+      const rows = await customer('orders', {}, isLoggedIn)
       const ids = new Set(rows.flatMap(o => o.line_items.map(i => i.product_id)))
       const photos = {}
       await Promise.all([...ids].map(async id => {
@@ -369,7 +369,7 @@ const MyOrders = () => {
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [isLoggedIn])
 
   useEffect(() => {
     if (authLoading) return

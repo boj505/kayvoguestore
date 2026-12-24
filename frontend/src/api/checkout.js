@@ -1,19 +1,24 @@
+import { customer } from './customer.js'
 export function checkoutLink() {
   return '/checkout'
+}
+
+export function checkoutDetails(user) {
+  const saved = user?.delivery
+  return {
+    email:user?.email || '', phone:user?.phone || '',
+    firstName:saved?.firstName || user?.firstName || '',
+    lastName:saved?.lastName || user?.lastName || '',
+    address:saved?.address || '', apartment:saved?.apartment || '',
+    city:saved?.city || '', state:saved?.state || '', zipCode:saved?.zipCode || '',
+    country:'Nigeria',
+  }
 }
 
 export async function reviewBag(cart, state) {
   const lines = cart.map(({id, variationId, qty}) =>
     ({product_id:id, variation_id:variationId || undefined, quantity:qty}))
-  const response = await fetch('/api/checkout-review', {
-    method:'POST', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(20000),
-    headers:{'Content-Type':'application/json'}, body:JSON.stringify({lines,state})
-  })
-  const result = await response.json().catch(() => null)
-  if (!response.ok || !Array.isArray(result?.items)) {
-    throw new Error(result?.message || 'Unable to check your bag. Please retry.')
-  }
-  return result
+  return customer('review', {billing:{state}, line_items:lines})
 }
 
 export function optionsLink(item) {

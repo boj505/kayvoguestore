@@ -1,6 +1,6 @@
 import { customer } from '../api/customer'
-import { orderLine, reviewBag } from '../api/checkout'
-import { useEffect, useState } from 'react'
+import { checkoutDetails, orderLine, reviewBag } from '../api/checkout'
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -260,37 +260,30 @@ const OrderSummary = ({ cart, cartTotal, deliveryFee, totalPayable, collapsed, r
 
 // ─── Main Component ───────────────────────────────────────────────────
 const CheckoutPage = () => {
+  const { user, loading } = useAuth()
+  if (loading) return <main className="min-h-screen grid place-items-center" role="status">Loading checkout…</main>
+  return <CheckoutForm key={user?.id ?? 'guest'} />
+}
+
+const CheckoutForm = () => {
   const { cart, cartTotal, cartCount, clearCart, removeFromCart } = useCart()
-  const { user, token } = useAuth()
+  const { user } = useAuth()
   const [reference] = useState(() => crypto.randomUUID())
   const [method, setMethod] = useState('opay_transfer')
   const [quote, setQuote] = useState(null)
   const navigate  = useNavigate()
 
-  const [step,         setStep]         = useState(1)
+  const [step,         setStep]         = useState(user ? 2 : 1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [receiptFile,  setReceiptFile]  = useState(null)
   const [errors,       setErrors]       = useState({})
 
-  const [form, setForm] = useState({
-    email:     '',
-    firstName: '',
-    lastName:  '',
-    address:   '',
-    apartment: '',
-    city:      '',
-    country:   'Nigeria',
-    state:     '',
-    zipCode:   '',
-    phone:     '',
-  })
+  const [form, setForm] = useState(() => checkoutDetails(user))
+  const [compact, setCompact] = useState(() => !!user && NIGERIA_STATES.includes(form.state)
+    && [form.firstName,form.lastName,form.phone,form.address,form.city].every(v => v.trim()))
 
   const deliveryFee  = getDeliveryFee(form.state)
   const totalPayable = cartTotal + (step >= 2 && form.state ? deliveryFee : 0)
-
-  useEffect(() => {
-    if (user?.email) setForm(f => ({ ...f, email: user.email, firstName:user.firstName, lastName:user.lastName }))
-  }, [user])
 
   const set = (field) => (e) => {
     setForm(f => ({ ...f, [field]: e.target.value }))
@@ -321,7 +314,7 @@ const CheckoutPage = () => {
   const goNext = async (e) => {
     e.preventDefault()
     if (isSubmitting) return
-    const errs = step === 1 ? validateStep1() : validateStep2()
+    const errs = {...validateStep1(), ...(step === 2 ? validateStep2() : {})}
     if (Object.keys(errs).length) { setErrors(errs); return }
     setErrors({})
     if (step === 2) {
@@ -387,7 +380,7 @@ const CheckoutPage = () => {
     return payload
   }
 
-  const createWooOrder = payload => customer('submit', payload, token)
+  const createWooOrder = payload => customer('submit', payload, !!user)
 
   const confirmation = (wooOrder, method = 'OPay Transfer') => {
     const order = {
@@ -512,7 +505,7 @@ const CheckoutPage = () => {
         </motion.div>
 
         {/* Step indicator */}
-        <StepIndicator current={step} />
+        {user ? <p className="mb-6 text-sm text-center">Signed in as {user.email}</p> : <StepIndicator current={step} />}
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 lg:gap-12 items-start">
 
@@ -594,14 +587,23 @@ const CheckoutPage = () => {
                 <div className="bg-white border border-black/8 p-6 sm:p-8">
                   <div className="mb-6">
                     <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
-                      Step 2 of 3
+                      {user ? 'Step 1 of 2' : 'Step 2 of 3'}
                     </p>
                     <h2 className="font-[Cormorant_Garamond,serif] italic font-light text-2xl text-[#0a0a0a]">
-                      Delivery address
+                      {compact ? 'Deliver here?' : 'Delivery address'}
                     </h2>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  {compact ? <div className="border border-stone-200 bg-stone-50 p-5 leading-7">
+                    <p className="font-semibold">{form.firstName} {form.lastName}</p>
+                    <p>{[form.address,form.apartment,form.city,form.state,form.zipCode].filter(Boolean).join(', ')}</p>
+                    <p>{form.phone}</p>
+                    <button type="button" className="underline underline-offset-4 mt-3" onClick={()=>setCompact(false)}>Change delivery details</button>
+                  </div> : <div className="grid grid-cols-2 gap-4">
+                    {user && <Field label="Phone number" error={errors.phone}>
+                      <input type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')}
+                        placeholder="080 0000 0000" className={inputCls} />
+                    </Field>}
                     <Field label="First name" error={errors.firstName} half>
                       <input
                         type="text"
@@ -681,7 +683,7 @@ const CheckoutPage = () => {
                         className={inputCls}
                       />
                     </Field>
-                  </div>
+                  </div>}
 
                   {/* Delivery fee preview */}
                   {form.state && (
@@ -701,7 +703,7 @@ const CheckoutPage = () => {
                   <div className="mt-8 flex gap-3">
                     <button
                       type="button"
-                      onClick={goBack}
+                      onClick={user ? () => navigate('/cart') : goBack}
                       className="h-12 px-5 border border-black/12 font-[clash_display] text-label tracking-[0.18em] uppercase text-black/70 hover:border-black/30 hover:text-black/70 transition-all duration-200 flex items-center gap-1.5"
                     >
                       <ArrowBackOutlined style={{ fontSize: 13 }} />
@@ -752,7 +754,7 @@ const CheckoutPage = () => {
                   <div className="bg-white border border-black/8 p-6 sm:p-8">
                     <div className="mb-6">
                       <p className="font-[clash_display] text-label tracking-[0.12em] uppercase text-black/70 mb-1">
-                        Step 3 of 3
+                        {user ? 'Step 2 of 2' : 'Step 3 of 3'}
                       </p>
                       <h2 className="font-[Cormorant_Garamond,serif] italic font-light text-2xl text-[#0a0a0a]">
                         Payment method

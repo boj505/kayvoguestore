@@ -1,4 +1,25 @@
 {
+  "headers": [
+    {
+      "source": "/assets/:file*",
+      "headers": [
+        {"key":"Access-Control-Allow-Origin","value":"https://kayvoguestores.lovestoblog.com"}
+      ]
+    },
+    {
+      "source": "/assets/kayvogue.json",
+      "headers": [
+        {"key":"Cache-Control","value":"no-store"}
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path((?!assets/|api/|logo[.]png|google9b023a93b41857d8[.]html).*)",
+      "destination": "https://kayvoguestores.lovestoblog.com/kayvogue/:path",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/checkout-review",

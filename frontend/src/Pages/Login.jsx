@@ -147,7 +147,7 @@ const Login = () => {
     setLoading(true)
     try {
       const result = await customer('login', {email:email.trim(), password})
-      login(result.user, result.token)
+      login(result.user)
       navigate(from, { replace: true })
     } catch (err) {
       setError(err.message)

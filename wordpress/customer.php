@@ -1,6 +1,6 @@
 <?php
 defined('ABSPATH') || exit;
-const KV_SHOP = 'https://kayvoguestore.vercel.app';
+const KV_SHOP = 'https://kayvoguestores.lovestoblog.com/kayvogue';
 
 require_once __DIR__ . '/payments.php';
 
@@ -13,7 +13,33 @@ function kv_customer($user) {
 }
 
 function kv_identity($user) {
+    $customer = new WC_Customer($user->ID);
+    $details = $customer->get_data();
+    $billing = $details['billing'];
+    $shipping = $details['shipping'];
+    if (empty($shipping['address_1'])) $shipping = $billing;
+    if (empty($shipping['address_1']) || empty($billing['phone'])) {
+        $previous = wc_get_orders(['type'=>'shop_order','customer_id'=>$user->ID,'limit'=>1,
+            'status'=>['processing','completed','on-hold'],'orderby'=>'date','order'=>'DESC']);
+        if ($previous) {
+            if (empty($shipping['address_1'])) {
+                $shipping = $previous[0]->get_address('shipping');
+                if (empty($shipping['address_1'])) $shipping = $previous[0]->get_address('billing');
+            }
+            if (empty($billing['phone'])) $billing['phone'] = $previous[0]->get_billing_phone();
+        }
+    }
+    $states = WC()->countries->get_states('NG');
+    $code = $shipping['state'] ?? '';
+    $state = $code === 'FC' ? 'FCT' : ($states[$code] ?? '');
+    $delivery = ($shipping['country'] ?? '') === 'NG' ? [
+        'firstName'=>$shipping['first_name'] ?: $user->first_name,
+        'lastName'=>$shipping['last_name'] ?: $user->last_name,
+        'address'=>$shipping['address_1'],'apartment'=>$shipping['address_2'],
+        'city'=>$shipping['city'],'state'=>$state,'zipCode'=>$shipping['postcode']
+    ] : [];
     return ['id'=>$user->ID, 'email'=>$user->user_email, 'name'=>$user->display_name,
+        'delivery'=>$delivery, 'phone'=>$billing['phone'] ?? '',
         'firstName'=>$user->first_name, 'lastName'=>$user->last_name, 'createdAt'=>$user->user_registered];
 }
 
@@ -85,10 +111,10 @@ function kv_checkout($user, $data, $submit) {
     $address = [];
     foreach (['first_name','last_name','address_1','address_2','city','state','postcode','phone'] as $field) {
         $address[$field] = sanitize_text_field($data['billing'][$field] ?? '');
-        if (!$address[$field] && !in_array($field, ['postcode','address_2'], true)) kv_fail('Complete your delivery details.');
+        if ($submit && !$address[$field] && !in_array($field, ['postcode','address_2'], true)) kv_fail('Complete your delivery details.');
     }
     $address['email'] = $user ? $user->user_email : trim($data['billing']['email'] ?? '');
-    if (!is_email($address['email'])) kv_fail('Enter a valid email.');
+    if ($submit && !is_email($address['email'])) kv_fail('Enter a valid email.');
     $uid = $user ? $user->ID : 0;
     $online = ($data['payment_method'] ?? '') === 'kv_paystack';
     if ($online && !kv_paystack_key()) kv_fail('Paystack is unavailable. Select bank transfer.');
@@ -137,7 +163,7 @@ function kv_checkout($user, $data, $submit) {
             'color'=>$item->get_meta('color') ?: $item->get_meta('pa_color'),
             'size'=>$item->get_meta('size') ?: $item->get_meta('pa_size'), 'quantity'=>$qty, 'total'=>$value];
     }
-    if (abs($total - (float)($data['expectedTotal'] ?? -1)) > 0.01) kv_fail('Pricing has changed. Refresh your bag before paying.');
+    if ($submit && abs($total - (float)($data['expectedTotal'] ?? -1)) > 0.01) kv_fail('Pricing has changed. Refresh your bag before paying.');
     // A quote uses real WooCommerce line items in memory, without creating an order.
     if (!$submit) return ['total'=>$total,'items'=>$review, 'fee'=>$fee, 'paystack'=>!!kv_paystack_key()];
     if (!$online) {
@@ -217,57 +243,6 @@ function kv_handle_store($d) {
     if ($action === 'review' || $action === 'submit') return kv_checkout($user, $d, $action === 'submit');
     kv_fail('Unknown action.');
 }
-
-// InfinityFree requires a browser session. Keep all WordPress requests on its own origin.
-add_action('template_redirect', function() {
-    if (!isset($_GET['kv_customer'])) return;
-    nocache_headers();
-    header('Referrer-Policy: same-origin');
-    header('Content-Security-Policy: default-src \'none\'; connect-src \'self\'; script-src \'unsafe-inline\'; frame-ancestors ' . KV_SHOP);
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (($_SERVER['HTTP_ORIGIN'] ?? '') !== untrailingslashit(home_url()) ||
-            ($_SERVER['HTTP_X_KV_REQUEST'] ?? '') !== '1') kv_fail('Invalid origin.', 403);
-        wp_set_current_user(0);
-        try {
-            $body = json_decode(file_get_contents('php://input'), true);
-            if (!is_array($body)) kv_fail('Invalid request.');
-            wp_send_json_success(kv_handle_store($body));
-        } catch (Throwable $e) {
-            wp_send_json_error(['message'=>'Unable to process this request. Please retry.'], 500);
-        }
-    }
-    header('Content-Type: text/html; charset=UTF-8');
-    ?>
-    <!doctype html><title>KayVogue customer service</title>
-    <body><h2>KayVogue</h2><p id="status">Connecting to your account…</p><script>
-    const shopWindow = window.parent === window ? window.opener : window.parent;
-    const shopOrigin = <?php echo wp_json_encode(KV_SHOP); ?>;
-    window.addEventListener('message', async event => {
-      if (event.origin !== shopOrigin || event.source !== shopWindow || !event.data?.requestId) return;
-      const {requestId, payload} = event.data;
-      try {
-        const res = await fetch('/?kv_customer=1', {
-          method:'POST', headers:{'Content-Type':'application/json','X-KV-Request':'1'},
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-        shopWindow.postMessage({requestId, result, status:res.status}, shopOrigin);
-      } catch {
-        shopWindow.postMessage({requestId, result:{success:false,data:{message:'Store connection interrupted. Please retry.'}}}, shopOrigin);
-      }
-    });
-    if (shopWindow) {
-      shopWindow.postMessage({ready:'kv_customer'},shopOrigin);
-      document.getElementById('status').textContent = 'Return to KayVogue to continue. Keep this window open while shopping.';
-      if (window.parent === window) {
-        shopWindow.focus();
-        setInterval(() => { if (shopWindow.closed) window.close(); }, 3000);
-      }
-    }
-    </script>
-    <?php
-    exit;
-}, -100);
 
 add_action('woocommerce_admin_order_data_after_billing_address', function($order) {
     if (!current_user_can('manage_woocommerce') || !$order->get_meta('_kv_receipt')) return;
